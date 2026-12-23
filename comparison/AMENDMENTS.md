@@ -148,6 +148,8 @@ The video shows one run of the shipped version, typed as `$melody-book Write a m
 
 **The second run, `w2`, recorded from 05:35 to 05:40.** The agent worked from 05:37:09 to 05:38:36. Check 1 found 18 of 19 items and gave no audio; check 2 found all 19. Equal waits .46, one-step moves .57, leaps of a fourth or more .17: inside on all three. It is the run in the video, and no further run was recorded.
 
+**The refusal near the end of the video.** That is a second message, typed into `w2`'s chat at 05:45, after the run. It asked the agent to run the finish command once on a test file that follows the song behind the layout on purpose. The command printed that the file meets 100% of that song's notes against a limit of 30%, then `NOT FINISHED`, and made no audio. [film/README.md](film/README.md) has the message, the print and the command that makes the test file from the fetched songs.
+
 **What the rule did not name.** On two other counts `w2` lies above the middle 80% of the 30: moves inside a run of three or more one way, .48 (13 of 27; the band ends at .45), and notes that start on a beat, .71 (the band ends at .65). The first of these is the count the video's own figure is made of (62, 22, 19). The layout the agent picked prints "about 4 in 10" for it, and the melody written without the skill over the same chords has .79 (27 of 34). The video shows 13 of 27 and 27 of 34 at the two melodies.
 
 | | without the skill, same chords | `w1` | `w2` |

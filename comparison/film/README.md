@@ -58,3 +58,26 @@ Of the 10 runs of final-w whose request named no kind and no seed, 7 lie inside 
 ## What changed between the two checks of `w2`
 
 Eight notes: the first two of bars 2, 4, 6 and 8. They started on beats 1 and 2 and lasted a beat each; they now start at 1.5 and 2.25 and last half a beat. One pitch changed, the first note of bar 2, from B flat to G. The first check had asked for fewer turns (14 of 25 changes of pitch turned back, the layout has about 4 in 10) and had said that bar 2 repeated the places of bar 1, which the layout does not do.
+
+## The refusal near the end of the video
+
+After the run, at 05:45, a second message was typed into the chat of `w2`:
+
+> I put a test file in the folder copy-test: copy.mid. It follows the song behind layout pop909-n223 on purpose. Run the skill's finish command on it once, with the same kind, seed, layout, key and chords as before, change nothing, and tell me what it prints.
+
+The agent ran the command once. It printed this, and the agent's reply repeated it:
+
+```text
+Check 1 of 6. 19 of 19 items of the layout found.
+Copy check: the melody meets 100% of the notes of the song its layout came from. The limit for this layout is 30%. The shared notes stand in bars 1, 2, 3, 4, 5, 6, 7, 8.
+NOT FINISHED. Write those bars anew, with other pitches or other places inside the line, and run this command again before you reply.
+```
+
+The command stops there and makes no audio. We made the test file; the agent did not write it. It holds the notes of a song from POP909, 59 of them, so the file stays out of this repository. With the songs fetched (`songs.py get`), this makes it again and shows it to the check:
+
+```bash
+uv run --no-project --script comparison/film/make_copy.py pop909-n223 F 101 copy-test/copy.mid
+uv run --no-project --script skills/melody-book/take.py finish copy-test/copy.mid --kind pop909/middle --seed 558910 --plan pop909-n223 --key F --chords "Gm | Gm | Am | Am | Gm | Gm | Bb Am | Gm C"
+```
+
+`w2/transcript.jsonl` ends with the run and has no part of this second turn; the text above is from the page of the chat saved after it.

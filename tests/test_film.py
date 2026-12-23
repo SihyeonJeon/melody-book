@@ -1,8 +1,8 @@
-"""The two runs recorded for the video: comparison/film/README.md and AMENDMENTS.md against what comparison/film.py computes, and the files against the log. Standard library only."""
-import hashlib, os, re, sys, unittest
+"""The two runs recorded for the video: comparison/film/README.md and AMENDMENTS.md against what comparison/film.py computes, and the files against the log. The test of the refusal needs the songs and mido, numpy, soundfile; the others the standard library only."""
+import hashlib, os, re, shlex, subprocess, sys, tempfile, unittest
 sys.dont_write_bytecode = True
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT + '/comparison')
-import film, table
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT + '/comparison'); sys.path.append(ROOT + '/skills/melody-book')
+import film, songs, table
 def text(path):
     with open(f'{ROOT}/comparison/{path}', encoding='utf8') as f: return f.read()
 def melody(path): return table.broken(film.book, f'{ROOT}/comparison/{path}', 4)[1]
@@ -29,4 +29,10 @@ class Film(unittest.TestCase):
     def test_what_changed_in_w2(self):
         a, b = (list(zip(melody(f'film/w2/check-{i}.mid'), film.lengths(f'{ROOT}/comparison/film/w2/check-{i}.mid'))) for i in (1, 2)); self.assertEqual(len(a), len(b)); d = [(x, y) for x, y in zip(a, b) if x != y]
         self.assertEqual([(x[0][0], x[1], y[0][0], y[1]) for x, y in d], [(4 * bar + s, 1, 4 * bar + t, .5) for bar in (1, 3, 5, 7) for s, t in ((0, .5), (1, 1.25))]); self.assertEqual([(x[0][1], y[0][1]) for x, y in d if x[0][1] != y[0][1]], [(70, 67)])
+    @unittest.skipUnless(os.path.exists(songs.FOLDER + '/songs.json.gz'), 'needs the songs, from `songs.py get`')
+    def test_the_refusal(self):
+        page = text('film/README.md'); block = re.search(r'(?s)```text\n(Check 1 of 6.*?)```', page)[1]; lines = [shlex.split(l) for l in re.findall(r'(?m)^uv run --no-project --script (comparison/film/make_copy.py .*|skills/melody-book/take.py .*)$', page)]; self.assertEqual(len(lines), 2)
+        with tempfile.TemporaryDirectory() as d:
+            made, said = (subprocess.run([sys.executable, '-B', f'{ROOT}/{l[0]}', *[x.replace('copy-test', d) for x in l[1:]]], capture_output=True, text=True, cwd=d).stdout for l in lines)
+            self.assertTrue(made.startswith('59 notes written')); self.assertEqual(said, block); self.assertEqual(sorted(os.listdir(d)), ['checks.jsonl', 'copy.mid'])
 if __name__ == '__main__': unittest.main()
