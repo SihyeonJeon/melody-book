@@ -32,5 +32,5 @@ class Refused(unittest.TestCase):
     @unittest.skipUnless(os.environ.get('MELODY_BOOK_SONGS'), 'needs MELODY_BOOK_SONGS, a folder in which `songs.py get` has run')
     def test_the_corpora_give_the_shipped_book(self):
         import rebuild; r = rebuild.compare(os.environ['MELODY_BOOK_SONGS']); self.assertEqual(r['differs'], [])
-        for k in ('layouts', 'kinds', 'rates'): self.assertEqual(*r[k])
+        for k in ('layouts', 'kinds', 'rates', 'refused'): self.assertEqual(*r[k])
 if __name__ == '__main__': unittest.main()

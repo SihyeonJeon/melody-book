@@ -34,8 +34,9 @@ def compare(folder):
             for k, (rate, count) in c['rates'].items():
                 v = [bool(t) for (_, x, *_), q in zip(S, K) if k in q and (t := book.TESTS[c['id']](x)) is not None]; ok = len(v) == count and abs(sum(v) / len(v) - rate) < .00051; good += ok; total += 1
                 if not ok: differs.append(f'{c["id"]} in {k}: {sum(v)} of {len(v)}, shipped {rate} of {count}')
+    refused = sum(songs.met(songs.places(x), [(book.g(z[0]), z[2]) for z in x.n])[0] > songs.limit(i) for i, (_, x, *_) in zip(songs.ids(S), S)); r['refused'] = (refused, len(S))
     r['rates'] = (good, total); r['differs'] = differs; return r
 if __name__ == '__main__':
     if len(sys.argv) > 1: sys.exit(__doc__)
     if not os.path.exists(songs.FOLDER + '/songs.json.gz'): sys.exit(f'no songs in {songs.FOLDER}; run songs.py get first')
-    r = compare(songs.FOLDER); print(f'layouts: {r["layouts"][0]} of {r["layouts"][1]} the same\nkinds: {r["kinds"][0]} of {r["kinds"][1]} with the same number of songs\ncard rates: {r["rates"][0]} of {r["rates"][1]} the same'); print('\n'.join(r['differs'][:20]))
+    r = compare(songs.FOLDER); print(f'layouts: {r["layouts"][0]} of {r["layouts"][1]} the same\nkinds: {r["kinds"][0]} of {r["kinds"][1]} with the same number of songs\ncard rates: {r["rates"][0]} of {r["rates"][1]} the same\nlayouts that refuse their own song: {r["refused"][0]} of {r["refused"][1]}'); print('\n'.join(r['differs'][:20]))
