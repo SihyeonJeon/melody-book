@@ -5,10 +5,12 @@
 
 A round is a folder with
   cells.json   {"cells": [{"id", "key", "chords", "tempo", "kind"}...]}; optional "books": {side: tag}, for a side whose layouts
-               came from the book at another tag of this repository; optional "tests" for places.py
+               came from the book at another tag of this repository; optional "tests" for places.py: [side, side, rows]
+               for each comparison, rows 0 for the four main ones, 1 for the two chord rows as well, or a list of names
   takes.csv    writer,cell,side,run,bar1,plan,file     side is "plain" or a name for a version of the skill; plan is empty for
                the plain side; bar1 = beats of the file before bar 1; file is empty when the run left none. More columns may
-               follow: finished (yes when the last check ended the run, no when it did not), checks, seconds
+               follow: finished (yes when the last check found every item, no when it did not), checks, seconds, and the tokens and
+               dollars OpenClaw reported
 --takes adds one line per take. Every number is a count over the files listed, with the number of files it was counted on.
 The cards are tested with the skill's book.py, the layout items with the book.py of the side; no model is asked."""
 import argparse, collections, contextlib, csv, importlib.util, io, json, os, re, statistics, subprocess, sys, tarfile, tempfile
@@ -51,6 +53,7 @@ def starts(path):
             if d[i] in (255, 240, 247): v, i = number(i + 1 + (d[i] == 255)); i += v; continue
             if d[i] >= 128: status = d[i]; i += 1
             if status is None: raise ValueError
+            if max(d[i:i + (1 if status >> 4 in (12, 13) else 2)]) > 127: raise ValueError
             if status >> 4 == 9 and status & 15 != 9 and d[i + 1]: out.append((now / beat, d[i]))
             i += 1 if status >> 4 in (12, 13) else 2
         i = end
@@ -107,7 +110,7 @@ def of(rows, test):
 
 def table(folder, each=False):
     J, cells, cols, T = read(folder); book = load_book(SKILL_BOOK); books = {}
-    with open(os.path.join(SKILL_BOOK, 'cards.json'), encoding='utf8') as f: names = [c['name'] for G in json.load(f)['findings'] for c in G['cards']]
+    with open(os.path.join(SKILL_BOOK, 'cards.json'), encoding='utf8') as f: rates = {c['name']: c['rates'] for G in json.load(f)['findings'] for c in G['cards']}; names = list(rates)
     with tempfile.TemporaryDirectory() as d:
         for side, tag in J.get('books', {}).items(): books[side] = book_at(tag, os.path.join(d, tag))
         for t in T: t.update(measure(book, t['file'] and os.path.join(folder, t['file']), cells[t['cell']], float(t['bar1'] or 0), t['plan'], books.get(t['side'])))
@@ -120,17 +123,18 @@ def table(folder, each=False):
     head('', *[f'{w}, {s}' for w, s in cols])
     row('takes read', *[f'{len(good[k])} of {len(G[k])}' for k in cols])
     told = lambda k, name: [t[name] for t in G[k] if t.get(name)]
-    if any(told(k, 'finished') for k in cols): row('runs whose last check ended them', *[f'{told(k, "finished").count("yes")} of {len(told(k, "finished"))}' if told(k, 'finished') else '-' for k in cols])
-    for name, words in (('checks', 'versions checked, middle value (lowest to highest)'), ('seconds', 'seconds a run, middle value (lowest to highest)')):
+    if any(told(k, 'finished') for k in cols): row('runs whose last check found every item', *[f'{told(k, "finished").count("yes")} of {len(told(k, "finished"))}' if told(k, 'finished') else '-' for k in cols])
+    for name, words in (('checks', 'versions checked, all layouts of a run together, middle value (lowest to highest)'), ('seconds', 'seconds a run, middle value (lowest to highest)')):
         if any(told(k, name) for k in cols): row(words, *[(lambda v: f'{statistics.median(v):g} ({min(v):g} to {max(v):g})' if v else '-')([float(x) for x in told(k, name)]) for k in cols])
     med = lambda v: f'{statistics.median(v):.1f}' if v else '-'
     span = lambda v: f'{med(v)} ({min(v):.1f} to {max(v):.1f})' if v else '-'
     row('notes a bar, middle value (lowest to highest)', *[span([t['notes'] / 8 for t in good[k]]) for k in cols])
     row('lines in 8 bars, middle value (lowest to highest)', *[span([float(t['lines']) for t in good[k]]) for k in cols])
     row('notes in straight runs of 3 or more scale steps, mean of the takes', *[f'{statistics.mean(t["straight"] for t in good[k]):.0%}' if good[k] else '-' for k in cols])
-    P.append('\nTakes that show each card:\n')
-    head('card', *[f'{w}, {s}' for w, s in cols])
-    for n in names: row(n, *[of([t for t in good[k] if t['cards'].get(n, NONE) != NONE], lambda t: t['cards'][n] == 'found') for k in cols])
+    kinds = [c.get('kind') for c in cells.values()]; songs = all(kinds)
+    P.append('\nTakes that show each card' + '; for the songs, every sequence brings the rate of its own kind' * songs + ':\n')
+    head('card', *['songs'] * songs, *[f'{w}, {s}' for w, s in cols])
+    for n in names: row(n, *([f'{statistics.mean(v):.0%}' if (v := [rates[n][k][0] for k in kinds if k in rates[n]]) else '-'] if songs else []), *[of([t for t in good[k] if t['cards'].get(n, NONE) != NONE], lambda t: t['cards'][n] == 'found') for k in cols])
     skill = [k for k in cols if any(t['plan'] for t in G[k])]
     if skill:
         P.append('\nDoes the take follow the layout it named?\n')

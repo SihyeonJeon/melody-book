@@ -122,7 +122,7 @@ The plain side of the comparison below is the public counterpart of that column:
 
 ## With the skill and without it
 
-<!-- PENDING: comparison over 30 chord sequences. The table comes from: python3 comparison/table.py comparison/ROUND -->
+<!-- PENDING: comparison over 30 chord sequences. The table comes from: python3 comparison/table.py comparison/thirty and python3 comparison/places.py comparison/thirty -->
 
 **PENDING.** 30 chord sequences were drawn by seed from the chord annotations of the Rolling Stone corpus and POP909, before any melody over them was written. Each goes once to the plain agent and once to the same agent with this skill installed. `comparison/table.py` prints the counts from the MIDI files. `comparison/places.py` sets each melody beside the songs of its kind and prints where it lies among them, the tests, and the match with the song of its layout; it needs the fetched songs.
 
