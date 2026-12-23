@@ -1,0 +1,259 @@
+{
+ "credits": [
+  "RS200: Rolling Stone corpus v2.1, Trevor de Clercq and David Temperley, CC BY 4.0, https://rockcorpus.midside.com/",
+  "POP909 (Wang et al. 2020), sections by Dai et al., chords from POP909-CL (Yao et al.), MIT, https://github.com/AndyWeasley2004/POP909-CL-Dataset"
+ ],
+ "books": {
+  "final-a": "final-a",
+  "final-b": "final-b",
+  "final-n": "final-n",
+  "final-w": "final-w",
+  "final-m": "final-m",
+  "final-a-unnamed": "final-a"
+ },
+ "shown": {
+  "final-m": "notes outside the chord that move to another pitch go one scale step"
+ },
+ "cells": [
+  {
+   "id": "P01",
+   "key": "G#m",
+   "chords": "G#m | Fm | G#m | Fm | G#m | Fm | G#m | Fm",
+   "tempo": 125,
+   "kind": "rs200",
+   "seed": 1
+  },
+  {
+   "id": "P02",
+   "key": "E",
+   "chords": "E | E | C#m | C#m | E | E | C#m | C#m",
+   "tempo": 100,
+   "kind": "rs200",
+   "seed": 2
+  },
+  {
+   "id": "P03",
+   "key": "G#m",
+   "chords": "G#m | G#m | F# | F# | C#m | C#m | D#sus4 | D#",
+   "tempo": 85,
+   "kind": "pop909/middle",
+   "seed": 3
+  },
+  {
+   "id": "P04",
+   "key": "F",
+   "chords": "F | C | C | F | Bb | F | C | F",
+   "tempo": 74,
+   "kind": "rs200",
+   "seed": 4
+  },
+  {
+   "id": "P05",
+   "key": "F",
+   "chords": "Gm | Gm | Am | Am | Gm | Gm | Bb Am | Gm C",
+   "tempo": 101,
+   "kind": "rs200",
+   "seed": 5
+  },
+  {
+   "id": "P06",
+   "key": "E",
+   "chords": "B | B | A | A | B | B | G | D",
+   "tempo": 93,
+   "kind": "rs200",
+   "seed": 6
+  },
+  {
+   "id": "P07",
+   "key": "G",
+   "chords": "Bm | Em | Bm | Bm | G | Em | C | D",
+   "tempo": 139,
+   "kind": "rs200",
+   "seed": 7
+  },
+  {
+   "id": "P08",
+   "key": "A",
+   "chords": "F#m | D | G | A | F#m | B | Dm | A",
+   "tempo": 103,
+   "kind": "rs200",
+   "seed": 8
+  },
+  {
+   "id": "P09",
+   "key": "C#m",
+   "chords": "C#m B | A B | G#sus4 | G# | C#m B | A B | G#sus4 | G#sus4",
+   "tempo": 112,
+   "kind": "rs200",
+   "seed": 9
+  },
+  {
+   "id": "P10",
+   "key": "C",
+   "chords": "C | Am | F | C | C | Am | F | C",
+   "tempo": 90,
+   "kind": "rs200",
+   "seed": 10
+  },
+  {
+   "id": "P11",
+   "key": "B",
+   "chords": "B | B | E | E | C#m | C#m | B | B",
+   "tempo": 108,
+   "kind": "pop909/fast",
+   "seed": 11
+  },
+  {
+   "id": "P12",
+   "key": "G",
+   "chords": "C | G | Bm | C D | Em | Bm | C | D",
+   "tempo": 114,
+   "kind": "rs200",
+   "seed": 12
+  },
+  {
+   "id": "P13",
+   "key": "C#m",
+   "chords": "B | A | B | E | C#m | F#m | E | B",
+   "tempo": 95,
+   "kind": "pop909/fast",
+   "seed": 13
+  },
+  {
+   "id": "P14",
+   "key": "Ab",
+   "chords": "Ab | Eb | Fm | Ebsus2 Eb | Db | Cm | Bbm | Eb",
+   "tempo": 114,
+   "kind": "pop909/fast",
+   "seed": 14
+  },
+  {
+   "id": "P15",
+   "key": "G#m",
+   "chords": "G#m | C#m | F# | B D# | G#m | C#m | F# | B G#",
+   "tempo": 89,
+   "kind": "pop909/middle",
+   "seed": 15
+  },
+  {
+   "id": "P16",
+   "key": "A",
+   "chords": "A | E | F#m | D E | A | E | F#m | D",
+   "tempo": 72,
+   "kind": "pop909/middle",
+   "seed": 16
+  },
+  {
+   "id": "P17",
+   "key": "Db",
+   "chords": "Ab | Bbm | Db | Gb | Db | Ebm Eb | Ab | Db B",
+   "tempo": 82,
+   "kind": "pop909/middle",
+   "seed": 17
+  },
+  {
+   "id": "P18",
+   "key": "Dm",
+   "chords": "G | Am Dsus2 | Dm | G | Am C | Dm | G | Csus4 C",
+   "tempo": 68,
+   "kind": "pop909/slow",
+   "seed": 18
+  },
+  {
+   "id": "P19",
+   "key": "Gm",
+   "chords": "Gm | Cm Gm | Bb F | Gm | Bb F | Gm | Cm F | Bb",
+   "tempo": 71,
+   "kind": "pop909/slow",
+   "seed": 19
+  },
+  {
+   "id": "P20",
+   "key": "Ab",
+   "chords": "Gbm | Ab | Eb | Fm | Eb | Db | Cm | Fm",
+   "tempo": 76,
+   "kind": "pop909/middle",
+   "seed": 120
+  },
+  {
+   "id": "P21",
+   "key": "G#m",
+   "chords": "G#m | G#m | G#m | D# | G#m | C#m | F# | G#m",
+   "tempo": 130,
+   "kind": "pop909/fast",
+   "seed": 21
+  },
+  {
+   "id": "P22",
+   "key": "Dm",
+   "chords": "Bb C | Dm | Bb C | Dm | Bb C | Dm | Bb C | Dm",
+   "tempo": 78,
+   "kind": "pop909/middle",
+   "seed": 22
+  },
+  {
+   "id": "P23",
+   "key": "A",
+   "chords": "A E | F#m A | D A | E | A E | F#m A | D A | E",
+   "tempo": 77,
+   "kind": "rs200",
+   "seed": 23
+  },
+  {
+   "id": "P24",
+   "key": "E",
+   "chords": "E | E | E A | B E | E | E | E A | B E",
+   "tempo": 155,
+   "kind": "rs200",
+   "seed": 124
+  },
+  {
+   "id": "P25",
+   "key": "F",
+   "chords": "Dm | Dm | Bb F | Gm C | Dm | Dm | Bb F | Gm C",
+   "tempo": 109,
+   "kind": "rs200",
+   "seed": 25
+  },
+  {
+   "id": "P26",
+   "key": "Am",
+   "chords": "C | Am | C | Am | Dm | Dm | G | C",
+   "tempo": 126,
+   "kind": "pop909/fast",
+   "seed": 26
+  },
+  {
+   "id": "P27",
+   "key": "G",
+   "chords": "G | Bm | Em | Am D | Bm | Em C | Am | C D",
+   "tempo": 77,
+   "kind": "pop909/middle",
+   "seed": 27
+  },
+  {
+   "id": "P28",
+   "key": "Bm",
+   "chords": "G | D | F# | Bm | G | D | Em | F#",
+   "tempo": 72,
+   "kind": "rs200",
+   "seed": 28
+  },
+  {
+   "id": "P29",
+   "key": "D",
+   "chords": "D F#dim | G | A | F#m | Bm | Em | A | D",
+   "tempo": 94,
+   "kind": "pop909/fast",
+   "seed": 129
+  },
+  {
+   "id": "P30",
+   "key": "D",
+   "chords": "D | D | D | D | D | Daug | G | Edim",
+   "tempo": 96,
+   "kind": "rs200",
+   "seed": 30
+  }
+ ]
+}
