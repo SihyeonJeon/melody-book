@@ -7,6 +7,7 @@ from test_book import CHORDS, FOLLOWS, KEY, PLAN, SCALE
 def run(*a): p = subprocess.run([sys.executable, '-B', SKILL + '/take.py', *a], capture_output=True, text=True); return p.returncode, p.stdout + p.stderr
 class Take(unittest.TestCase):
     def test_draw(self):
+        self.assertNotIn('Choose by these words', run('draw', '--kind', 'rs200')[1])
         with tempfile.TemporaryDirectory() as w:
             a, b = (run('draw', '--kind', 'rs200', '--workspace', w)[1] for _ in range(2)); s = re.search(r'seed (\d+)', a)[1]; self.assertNotEqual(s, re.search(r'seed (\d+)', b)[1])
             self.assertEqual(run('draw', '--kind', 'rs200', '--seed', s, '--workspace', w)[1], a); self.assertEqual(len(re.findall(r'^rs200-n\d+$', a, re.M)), 3); self.assertIn('no verdicts yet', a)
@@ -33,6 +34,14 @@ class Take(unittest.TestCase):
             os.mkdir(d + '/t'); f = d + '/t/melody.mid'; go = lambda *w: run('finish', f, '--kind', 'rs200', '--seed', '5', '--plan', PLAN, '--key', KEY, '--chords', CHORDS, '--workspace', d, *w)[1]; put = lambda up: midi.write(f, [(s + 4, l, p + up) for s, l, p in FOLLOWS])
             put(0); self.assertIn('\nFINISHED.', go()); put(12); t = go(); self.assertIn('NOT CHECKED. You have sent a version of this melody already.', t); self.assertNotIn('MEDIA:', t)
             t = go('--words', 'an octave higher, please'); self.assertIn('Check 1 of 6. ', t); self.assertIn('\nFINISHED.', t); self.assertIn('the user said: an octave higher, please', run('draw', '--kind', 'rs200', '--workspace', d)[1])
+    def test_earlier_words_stand_below_the_layouts_and_the_reply_says_what_was_done_about_them(self):
+        with tempfile.TemporaryDirectory() as d:
+            subprocess.run([sys.executable, '-B', SKILL + '/verdicts.py', 'add', '--take', 'first', '--plan', PLAN, '--words', 'too many repeats', '--workspace', d], check=True, capture_output=True)
+            t = run('draw', '--kind', 'rs200', '--seed', '5', '--workspace', d)[1]; self.assertGreater(t.index('the user said: too many repeats'), t.index(PLAN + '\n')); self.assertGreater(t.index('Choose by these words.'), t.index('the user said: too many repeats'))
+            f = d + '/melody.mid'; midi.write(f, [(s + 4, l, p) for s, l, p in FOLLOWS]); go = lambda *w: run('finish', f, '--kind', 'rs200', '--seed', '5', '--plan', PLAN, '--key', KEY, '--chords', CHORDS, '--workspace', d, *w)[1]
+            t = go(); self.assertIn('NOT CHECKED. The user has said this', t); self.assertIn(f'first, layout {PLAN}: too many repeats', t); self.assertNotIn('MEDIA:', t); self.assertFalse(os.path.exists(d + '/checks.jsonl'))
+            t = go('--heard', 'too many repeats:\nI took the layout with the fewest'); self.assertIn('the five lines below', t); self.assertEqual(t.strip().split('\n')[-4], 'What you said about earlier melodies: too many repeats: I took the layout with the fewest'); self.assertEqual(json.loads(open(d + '/checks.jsonl').readline())['heard'], 'too many repeats: I took the layout with the fewest')
+            self.assertIn('\nWhat you said about earlier melodies: nothing that bears on this one.\n', go('--heard', 'none'))
     def test_finish(self):
         with tempfile.TemporaryDirectory() as d:
             f = d + '/melody.mid'; go = lambda: run('finish', f, '--kind', 'rs200', '--seed', '5', '--plan', PLAN, '--key', KEY, '--chords', CHORDS)[1]; put = lambda notes: midi.write(f, [(s + 4, l, p) for s, l, p in notes])

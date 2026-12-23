@@ -11,17 +11,17 @@ def place(workspace=None):
     """the file, or None when the script is outside a skills folder and no workspace is given"""
     up = os.path.dirname(HERE); base = workspace or (os.path.dirname(up) if os.path.basename(up) == 'skills' else None)
     return base and os.path.join(base, 'melody-book', 'verdicts.jsonl')
+def read(path):
+    """every remark so far, oldest first"""
+    if not path or not os.path.exists(path): return []
+    with open(path, encoding='utf8') as f: return [json.loads(l) for l in f if l.strip()]
 def show(path):
-    if not os.path.exists(path): print('no verdicts yet'); return
-    with open(path, encoding='utf8') as f:
-        for l in f:
-            if l.strip(): v = json.loads(l); print(f'{v["date"]}  {v["take"]}  kind {v["kind"]}, seed {v["seed"]}, plan {v["plan"]}\n  the user said: {v["words"]}')
+    if not (said := read(path)): print('no verdicts yet')
+    for v in said: print(f'{v["date"]}  {v["take"]}  kind {v["kind"]}, seed {v["seed"]}, plan {v["plan"]}\n  the user said: {v["words"]}')
 def add(path, take, kind, seed, plan, words):
     """once per remark: the same words about the same take are kept one time"""
     line = dict(take=take, kind=kind, seed=None if seed is None else str(seed), plan=plan, words=words)
-    if os.path.exists(path):
-        with open(path, encoding='utf8') as f:
-            if any({k: v for k, v in json.loads(l).items() if k != 'date'} == line for l in f if l.strip()): return
+    if any({k: v for k, v in x.items() if k != 'date'} == line for x in read(path)): return
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'a', encoding='utf8') as f: f.write(json.dumps(dict(date=datetime.datetime.now().astimezone().isoformat(timespec='minutes'), **line), ensure_ascii=False) + '\n')
     print('kept in ' + path)
