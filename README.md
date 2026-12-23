@@ -45,7 +45,7 @@ If your agent runs in an OpenClaw sandbox with `workspaceAccess` at `none`, the 
 You need [OpenClaw](https://docs.openclaw.ai) with a model set up, `python3`, and [uv](https://docs.astral.sh/uv/). Clone first, then install the folder that holds `SKILL.md`:
 
 ```bash
-git clone <PENDING: repository address>
+git clone https://github.com/SihyeonJeon/melody-book
 cd melody-book
 openclaw skills install ./skills/melody-book
 openclaw skills info melody-book
