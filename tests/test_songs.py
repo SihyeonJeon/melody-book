@@ -1,6 +1,6 @@
 """The copy check on made-up songs: a take that is its layout's own song is refused and another one passes.
 
-MELODY_BOOK_SONGS=FOLDER, a folder in which `songs.py get` has run, adds the test that the public corpora give the shipped book. Needs mido, numpy, soundfile."""
+Where `songs.py get` has run, in its usual folder or in MELODY_BOOK_SONGS, one more test measures the public corpora and compares them with the shipped book. Needs mido, numpy, soundfile."""
 import gzip, json, os, random, subprocess, sys, tempfile, unittest
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); SKILL = ROOT + '/skills/melody-book'; sys.path[:0] = [HERE, SKILL, ROOT + '/rebuild']
@@ -29,8 +29,8 @@ class Refused(unittest.TestCase):
             t, audio = self.finish([(s, l, p + up) for s, l, p in made_up(1)]); self.assertIn('meets 100% of the notes', t); self.assertIn('bars 1, 2, 3, 4, 5, 6, 7, 8.', t); self.assertIn('NOT FINISHED. Write those bars anew', t); self.assertNotIn('MEDIA:', t); self.assertFalse(audio)
     def test_another_melody(self):
         t, _ = self.finish(made_up(2)); self.assertNotIn('Copy check', t); self.assertIn('NOT FINISHED. Change the melody so that it has the missing items', t)     # under the limit: only the layout is left to follow
-    @unittest.skipUnless(os.environ.get('MELODY_BOOK_SONGS'), 'needs MELODY_BOOK_SONGS, a folder in which `songs.py get` has run')
+    @unittest.skipUnless(os.path.exists(songs.FOLDER + '/songs.json.gz'), 'needs the songs, from `songs.py get`')
     def test_the_corpora_give_the_shipped_book(self):
-        import rebuild; r = rebuild.compare(os.environ['MELODY_BOOK_SONGS']); self.assertEqual(r['differs'], [])
+        import rebuild; r = rebuild.compare(songs.FOLDER); self.assertEqual(r['differs'], [])
         for k in ('layouts', 'kinds', 'rates', 'refused'): self.assertEqual(*r[k])
 if __name__ == '__main__': unittest.main()

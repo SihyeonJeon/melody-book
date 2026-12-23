@@ -32,7 +32,7 @@ rs200-n144
 | Whether the melody comes too near the song its layout was taken from | the copy check in `take.py finish`, once you have fetched the songs (below) |
 | Whether the melody is any good | you |
 
-The agent has at most six versions. After the sixth, the audio is made even if items are missing, and the reply names them. In the comparison below, one of the 30 runs with this version ended that way: a returning bar was missing, and the reply said so. All 30 replies came with the MIDI file, the MP3 and the four closing lines. Over all the versions tried there, 267 of 270 runs that named the skill sent audio, one of them a WAV file it had made itself. The other three had stopped while the command said `NOT FINISHED`, before the sixth check of their last layout. One of those, with `book-d`, had used up six checks on a first layout, each time over the copy limit. `checks.jsonl` beside each melody keeps one line per version with the hash of the file. The agent is told not to grade its own melody.
+The agent is given six versions. After the sixth, the audio is made even if items are missing, and the reply names them. In the comparison below, one of the 30 runs with this version ended that way: a returning bar was missing, and the reply said so. All 30 replies came with the MIDI file, the MP3 and the four closing lines. Over all the versions tried there, 317 of 320 runs that named the skill sent audio, one of them a WAV file it had made itself. The other three had stopped while the command said `NOT FINISHED`, before the sixth check of their last layout. One of those, with `book-d`, had used up six checks on a first layout, each time over the copy limit. `checks.jsonl` beside each melody keeps one line per version with the hash of the file. The agent is told not to grade its own melody.
 
 ## What it keeps between sessions
 
@@ -92,6 +92,7 @@ Without the songs, the reply says that the check was not run. With them, a pass 
 
 ```bash
 B=skills/melody-book
+cp comparison/finals/takes/final-w-P05.mid melody.mid        # one of the melodies of the comparison
 python3 $B/book/book.py kinds
 python3 $B/book/book.py cards --kind rs200/verse
 python3 $B/book/book.py plan --kind rs200 --n 3 --seed 5
@@ -101,6 +102,8 @@ uv run --no-project --script $B/render.py melody.mid melody.mp3 --chords "Gm | G
 python3 rebuild/rebuild.py        # measures the book again from the fetched songs and compares it with the shipped files
 ./check.sh        # every test
 ```
+
+One test is skipped: it looks for song titles in the files and needs a private list of them, `SONG_NAMES`. Without the fetched songs, or in a copy without the git tags, the tests that need those are skipped too.
 
 ## The gap the book is built on
 
@@ -149,17 +152,20 @@ One file of the 30 without the skill could not be read. In the songs' column eve
 
 **What was nearer, and why it stayed out.** `final-n` prints six figures for a layout where this version prints two. Over the ten rows its mean distance is 5 points, against 14 for this version and 26 without the skill. It left 6 of 30 runs with items of the layout missing, and the rule, written before these runs, allowed 3. `final-m`, which stops counting one of the six, came to 8 points and left 4. `final-b` came to 12 and left 4. This version left 1, and so did `final-a`, at 16 points.
 
-**When nobody names the skill.** Ten more runs had `final-a` installed and a request without its name. The agent used it in all ten, and nine ended with every item found. The first row came to 46%, against 43% for `final-a` named in the request, on the same ten sequences. Nine of the ten sent audio. This was run on `final-a` and not on the version in this repository. In the first round `book-c`, also not named, sent audio in 9 of 10 runs, one of them a WAV file of its own; the first version of the steps, `book-first`, in 1 of 10.
+**One more version, and why it stayed out.** `final-x` is this version with two more figures for each layout: how many moves stay on the same pitch, and how many notes start on a beat. It left 4 of 30 runs with items of the layout missing, and the rule, written before these runs, allowed 3. The two rows came to 27% and 43%, where this version has 9% and 56% and the songs 25% and 45%. Two of the nine rows below the first came nearer to the songs by 10 points or more (moves that stay on the same pitch and notes that start on a beat), none went further. Over the ten rows its mean distance is 7.9 points, against 13.9 for this version. Its layouts had 19.5 items at the median, against 18, and a run took 3.5 checks and 218 seconds, against 3 and 168.
 
-The first round compared the versions `book-a`, `book-b` and `book-c` by a [plan](comparison/thirty/PLAN.md) written before any run. The first row, the last three, the final round and its rule were added later, most of them after results had been seen: [what was added, and when](comparison/AMENDMENTS.md). The folders list 320 runs with their files; the 20 runs with `book-c` and `book-first` not named are left out.
+**When nobody names the skill.** Ten more runs had `final-w` installed and a request without its name. The agent used it in all ten, and nine ended with every item found. All ten sent the MIDI file, the MP3 and the four closing lines. The first row came to 29%, against 22% for `final-w` named in the request, on the same ten sequences. Ten runs with `final-a`, also not named, came before: the agent used it in all ten, nine ended with every item found, and nine sent audio. In the first round `book-c`, not named either, sent audio in 9 of 10 runs, one of them a WAV file of its own; the first version of the steps, `book-first`, in 1 of 10.
+
+The first round compared the versions `book-a`, `book-b` and `book-c` by a [plan](comparison/thirty/PLAN.md) written before any run. The first row, the last three, the final round, one more version after it and the rules for both were added later, most of them after results had been seen: [what was added, and when](comparison/AMENDMENTS.md). The folders list 370 runs with their files; the 20 runs with `book-c` and `book-first` not named are left out.
 
 ```bash
 python3 comparison/rule.py comparison/finals      # the rule, its result and the tests
+python3 comparison/rule.py comparison/last        # the rule for one more version, and its result
 python3 comparison/places.py comparison/finals    # every row for every version, and the match with the song of the layout
 python3 comparison/table.py comparison/finals     # cards, items of the layout, versions checked, seconds
 ```
 
-The first two need the fetched songs. `comparison/thirty` and `comparison/book-d` hold the earlier runs.
+The first three need the fetched songs. `comparison/thirty` and `comparison/book-d` hold the earlier runs.
 
 ## What did not work, or did not separate
 
@@ -170,6 +176,8 @@ The first two need the fetched songs. `comparison/thirty` and `comparison/book-d
 - **Remarks that were printed and passed over.** With that remark in the file, two fresh agents drew their layouts. The words were printed above the layouts in both runs, and neither agent mentioned them. One chose the layout that brings back the fewest bars. The other had a layout on its list that brings back none and took one that brings back three. In the later run, a new session was shown the words too, and its reply left them out. The words now stand below the layouts, and the agent has to say what it did about them. Three new sessions ran that version with the same remark. All three said in the reply how they had followed it. Two chose the layout that brings back the fewest bars of the first half, one after a second draw. The third had two layouts with 2 such bars, drew again, got three with 4 each and took one of those. All three wrote other pitches in the second half, with at most 2 notes at the same place and pitch as in the first, and all three kept much of the rhythm: 10 of 20, 11 of 19 and 8 of 9 note starts are shared by the two halves. What the agent says it did is its own account: `take.py` does not measure whether the melody bears it out.
 - **A layout with an empty half.** One finished run of the comparison (sequence P07, tag `book-a`) came out silent from bar 5 on. Its layout has no line there, and the check had asked the agent to end the line in bar 4. A draw now passes over the two layouts with an empty half. The comparison of the versions `book-a` to `book-d` ran without this rule; it changes one of the 30 draws, P07.
 - **A check that did not say how near.** Of the 90 comparison runs with the versions `book-a`, `book-b` and `book-c`, 9 ended with items missing, and in 8 of them a returning bar was among those. The check printed `bar 3 brings back bar 1, places only` and stopped there. It left out that three in four notes must be shared, and that notes before bar 1 count as part of bar 1. It now gives the share and the beats that differ. In the runs of the same three books with the old message (`book-a`, `book-b`, `book-d`), a check missed a return in 50 of 90, and 42 of the 50 ended with every return in place. With the new message (`final-a`, `final-b`, `final-n`) it was 49 of 55. That is too close to tell the two messages apart.
+- **A second melody in the same folder.** The same request was sent twice in one workspace, in two sessions. The agent gave its folder the same name both times, and the second `melody.mid` and `melody.mp3` replaced the first. That is one pair, the only one made. `checks.jsonl` holds the versions of both. The count of six is kept for each seed and layout, so the second melody started at `Check 1 of 6`. To keep a melody, move or copy its folder before you ask again; the skill keeps no copy.
+- **A count of six that can start again.** After the sixth check the command prints `NO CHECKS LEFT`, makes the audio and marks that version as sent. It takes a later file with the same layout and seed for a change the user asked for: it asks for `--words`, and with `--words none` it answers `Check 1 of 6`. One of the 360 runs with the skill went on that way unasked (`final-x`, sequence P19). It had 18 of 20 items at its sixth check and all 20 at its ninth. Its reply gave the 20 and left out the first six checks. The tables count it as finished.
 - **Straight runs up and down the scale.** Share of notes in runs of three or more neighbouring steps: 24%, 25% and 31% in the three corpora. For gpt-5.6-terra it was 28% without the book (35 melodies) and 29% with it (6). For Claude Fable 5.2 it was 33% without the book (6) and 43% with it (6). The book did not lower it. The agents' figures are from runs on private chord progressions; not reproducible from this repository. `comparison/table.py` prints the same measure for any round.
 - **A card without a gap.** "Same start, new ending" is as common in the agent's melodies (17%, from runs on private chord progressions; not reproducible from this repository) as in the songs (15% to 19%). It stays in the book so that the agent can see it needs no fixing.
 

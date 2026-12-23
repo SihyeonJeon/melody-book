@@ -14,6 +14,9 @@
 | 03:15 | twelve final runs started, none ended | `final-w` |
 | 03:20 | version D; no final | `final-m` |
 | 03:22 | the same | nine tests in place of seven |
+| 04:21 | all 160 runs of the finals | `final-x`, and the rule by which it replaces `final-w` |
+| 04:32 | no run of `final-x` | its commit, its book, the program that reads the runs |
+| 05:00 | 33 of the 40 runs in; none measured | seven runs to be run again after a machine was lost |
 
 ## The guard (02:17)
 
@@ -83,3 +86,50 @@ The numbers 15 and 5 in point 3 were chosen after A, B and C had been measured. 
 `final-w` ships by point 3; it is the only one that meets every condition. It is further than `final-a` on one row of the 19, the share of notes on the first step of the major scale of the key signature (shift 15 against 4), and further from the songs than the agent without the skill on none of the 29. `final-n` and `final-m` are nearer to the songs over the ten rows and missed the floor.
 
 Tests on the one-way row, limit .0056: every final differs from the agent without the skill (p at most .0003). Against `final-a`, `final-b` and `final-n` differ (p at most .0003), `final-m` does not (p .026), and `final-w` sits at the limit: 20 points on 30 sequences, p .0055 when every combination of signs is counted, .0050 in the program fixed before the runs, which draws 20,000 of them. `final-a` against the agent without the skill, limit .01: different on repeated pitches, notes on a beat and notes outside the chord; not on the most used pitch (p .058) or straight runs (p .33).
+
+## One more final (04:21 and 04:32)
+
+`final-w` left three rows far from the songs: repeated pitches inside a line (9% of moves against 25%, shift 30), notes on a beat (56% against 45%, shift 25) and one-step moves (46% against 60%, shift 20). We had left a figure for repeated pitches out of its book on the ground that the two printed figures already fix it. They did not: the melodies met the one-way figure by turning back.
+
+Three figures printed in a layout had brought their rows near the songs: repeated pitches in B and `final-b` (shifts 4 and 1), notes on a beat in the same two (5 and 0), the one-way share in `final-w` (4). Unfinished runs rose with the number of items in a layout: a median of 14.5 items over the 30 layouts used and 1 unfinished run in `final-a`, 18 and 1 in `final-w`, 21.5 and 4 in `final-b`, 24 and 4 in `final-m`, 26 and 6 in `final-n`.
+
+So `final-x` adds two figures to `final-w`'s book, each one number for the whole section: the share of moves that stay on the same pitch, and the share of notes that start on one of the four beats of a bar. A layout has two more items. The printed figure for repeated pitches counts every move, across line breaks too; the row in the comparison counts inside lines. Songs have 25% on both.
+
+It was designed after all five finals had been read, on the rows where `final-w` is far. A gain on those two rows would show once more that a printed figure is followed. The check on the rest is the other seven rows and the 19.
+
+Runs: 30 of `final-x`; ten more of `final-w` on the ten sequences of 02:17, mixed in with them; ten of `final-w` installed and not named in the request, which decide nothing.
+
+The rule, fixed at 04:21, before the book of `final-x` existed. `final-x` replaces `final-w` when all hold, on its 30 runs against `final-w`'s 30:
+
+1. Floor: at most 3 unfinished or unreadable runs and no melody over the copy limit.
+2. Its own shift on the one-way row is at most 15.
+3. It is nearer than `final-w` on two or more of the nine other rows and further on at most one.
+4. It is further than `final-w` on at most 4 of the 19 rows.
+5. The ten repeat runs of `final-w` have a shift 18 points or more from that of its first runs on those ten sequences on fewer than three of ten rows (the one-way row and the nine). With three or more, the comparison was made on a changed service and `final-x` does not replace.
+6. The reading exists by 06:00. After that `final-w` ships whatever `final-x` shows, and the runs are reported all the same.
+
+The commit of `final-x`, its book's checksums and the program that reads the runs were recorded at 04:32, before its first run. No test was fixed for this round; p values printed for it are description.
+
+The numbers in point 3 were chosen after the finals had been measured. Our own draws against `final-w`'s melodies, made before the runs and without the floor, which a reader cannot rerun from this repository: a `final-x` that is `final-w` again passes points 2 to 4 in 1% of cases; one with `final-b`'s rows for repeated pitches and notes on a beat in 95%; one like `final-b` in 24%, like `final-m` in 30%, like `final-n` in 85%. Point 5 is a weak guard: two sets of ten runs with nothing changed trip it in about 6% of draws, and it would catch only a large change.
+
+`python3 comparison/rule.py comparison/last` prints points 1 to 5 from the files.
+
+### Result
+
+Result: `final-w` stays. `final-x` met points 2 to 5. It came nearer to the songs on the two rows whose figures it prints (repeated pitches, shift 30 to 3; notes on a beat, 25 to 3), was further on none of the nine and on 2 of the 19, and the ten repeat runs of `final-w` showed no change of service. It missed the floor by one run: 4 of its 30 runs ended unfinished, and the limit was 3.
+
+Seven of the 40 runs were run again from their request files after the provider ended one of the two machines at 04:45; three of those had finished, and their files were lost with the machine before anyone had read a result. That was recorded at 05:00, before the list of runs was complete. With the seven left out, no point changes its verdict.
+
+One run of `final-x` went on after the command had said that no checks were left, and finished on its ninth check. It is counted as finished here; counted as unfinished it would make 5. The command that let it go on is the same file in `final-w`. In all 360 runs with the skill it happened once.
+
+| | `final-w` | `final-x` |
+|---|---|---|
+| unfinished runs, at most 3 | 1 | 4 |
+| melodies over the copy limit, none | 0 | 0 |
+| shift on the one-way row, at most 15 | 4.2 | 1.8 |
+| nearer than `final-w` on the nine, at least 2 | - | 2 |
+| further than `final-w` on the nine, at most 1 | - | 0 |
+| further than `final-w` on the 19, at most 4 | - | 2 |
+| rows of ten on which the repeats lie 18 points or more away, at most 2 | 0 | - |
+| mean shift over the one-way row and the nine | 13.9 | 7.9 |
+| replaces `final-w` | - | no |
