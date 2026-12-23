@@ -2,19 +2,23 @@
 
 An OpenClaw skill that gives an agent a reference book for writing melodies. You send chords, a key and a tempo. The agent reads what 8-bar sung sections of 561 known songs do, draws three layouts taken from those songs, writes a melody to one of them as a MIDI file, has a script check the file, and answers with audio you can play.
 
-A layout says where the lines of a sung section start and stop, which bars come back, where the highest note falls and how it is reached. It has no pitches and names no song.
+A layout says where the lines of a sung section start and stop, which bars come back, where the highest note falls and how it is reached. It also says, line by line, how often the melody stays on one pitch, and for the whole section how many notes fall between two beats and how many belong to the most used pitch, how many changes of pitch go one scale step or a fourth and more, and how the notes outside the chord are left. It names no pitch and no song.
 
 ```text
 rs200-n144
   verse, 8 bars of 4. Rolling Stone's 500 greatest songs, 2004.
-  line 1: starts at beat 4 of the bar before bar 1, last note at bar 2 beat 1
-  line 2: starts at bar 2 beat 4, last note at bar 4 beat 1
-  line 3: starts at bar 4 beat 4, last note at bar 6 beat 1
-  line 4: starts at bar 6 beat 3, last note at bar 6 beat 4
+  line 1: starts at beat 4 of the bar before bar 1, last note at bar 2 beat 1; stays on a pitch in a third of its moves or more
+  line 2: starts at bar 2 beat 4, last note at bar 4 beat 1; stays on a pitch in a third of its moves or more
+  line 3: starts at bar 4 beat 4, last note at bar 6 beat 1; stays on a pitch in a third of its moves or more
+  line 4: starts at bar 6 beat 3, last note at bar 6 beat 4; stays on a pitch in a third of its moves or more
   bar 4 brings back bar 2: places and pitches
   bar 5 brings back bar 3: places and pitches
   highest note: first at bar 2 beat 1, reached by a smaller move up, sung 4 times
   last bar: no note
+  about 4 in 10 notes fall between two beats
+  the most used pitch takes about 5 in 10 notes
+  about 4 in 10 changes of pitch go one scale step
+  at most 1 in 20 changes of pitch go a fourth or more
 ```
 
 ## Who judges what
@@ -82,7 +86,7 @@ This repository holds no notes, so the check needs the three public corpora. Thi
 uv run --no-project --script skills/melody-book/songs.py get
 ```
 
-From then on `take.py finish` runs the check. Over the limit it makes no audio, names the bars that hold the shared notes, and the agent writes them anew. The limit for a layout is 30%, or the match that 99 in 100 random melodies written to that layout stayed at, whichever is higher, and never more than 50%. `limits.json` has the figure for each layout, from 1,000 random melodies each. For 15 of the 627 layouts it is above 50%, because the song's section has few notes; there a melody written by chance is refused more often than one time in 100.
+From then on `take.py finish` runs the check. Over the limit it makes no audio, names the bars that hold the shared notes, and the agent writes them anew. The limit for a layout is 30%, or the match that 99 in 100 random melodies written to that layout stayed at, whichever is higher, and never more than 50%. `limits.json` has the figure for each layout, from 1,000 random melodies each. For 21 of the 627 layouts it is above 50%, because the song's section has few notes; there a melody written by chance is refused more often than one time in 100.
 
 Without the songs, the reply says that the check was not run. With them, a pass is no proof that nothing was borrowed: the check knows one song per layout, and looks at places and scale steps only. An agent in an OpenClaw sandbox cannot reach the folder unless you mount it; `MELODY_BOOK_SONGS` names another place.
 
@@ -111,14 +115,18 @@ Without the skill, `openai/gpt-5.6-terra` in OpenClaw 2026.12.18 (thinking mediu
 | The melody starts before bar 1 | 35% | 35% | 49% | 0% |
 | Most lines start inside the bar | 53% | 30% | 34% | 3% |
 | Most lines open with the same pitch twice | 39% | 34% | 31% | 0% |
+| At least one in eight moves inside the lines stays on the same pitch | 79% | 74% | 68% | 0% |
+| A third of the notes or more fall between two beats | 94% | 93% | 95% | 0% |
+| The most used pitch takes a quarter of the notes or more | 90% | 64% | 56% | 9% |
+| After a jump of 5 semitones or more the melody goes on in the same direction, among melodies with such a jump | 40% | 41% | 43% | 81% |
 | Bars 5 to 8 copy the rhythm of bars 1 to 4 with other pitches | 8% | 24% | 25% | 83% |
 | Bar 4 ends away from the keynote, bar 8 on it | 20% | 35% | 22% | 83% |
 
-The book has twelve such cards; these are seven. `book.py cards` prints all of them with their definitions, the rate in each kind of song, and the rate after the same bars are shuffled. Two cards show no gap to the agent in any corpus, and one shows it in the Rolling Stone corpus only.
+The book has 20 such cards; these are eleven. `book.py cards` prints all of them with their definitions, the rate in each kind of song, and the rate after the same bars are shuffled. Two cards show no gap to the agent in any corpus, and two show it in the Rolling Stone corpus only.
 
 The plain side of the comparison below is the public counterpart of that column: its files are in the repository.
 
-`rebuild/rebuild.py` measures the songs' side again from the fetched corpora. Here it gave all 627 layouts, the number of songs in all 17 kinds and all 192 card rates as they are in the shipped files. It leaves out the agent's column and the sentences about shuffled bars and differences between kinds.
+`rebuild/rebuild.py` measures the songs' side again from the fetched corpora. Here it gave all 627 layouts, the number of songs in all 17 kinds and all 322 card rates as they are in the shipped files. It leaves out the agent's column and the sentences about shuffled bars and differences between kinds.
 
 ## With the skill and without it
 
@@ -160,7 +168,7 @@ Flute for the melody, electric piano for the chords, fingered bass: three instru
 | | |
 |---|---|
 | `skills/melody-book/SKILL.md` | what the agent is told |
-| `skills/melody-book/book/` | the book: `book.py`, 12 cards, 627 layouts, 17 kinds, and how they were measured |
+| `skills/melody-book/book/` | the book: `book.py`, 20 cards, 627 layouts, 17 kinds, how they were measured, and how much of its song a layout gives away |
 | `skills/melody-book/render.py`, `sounds/` | MIDI to audio |
 | `skills/melody-book/take.py` | the draw; and check, audio and the reply's closing lines in one command |
 | `skills/melody-book/verdicts.py` | keeps and shows what you said about earlier melodies |
