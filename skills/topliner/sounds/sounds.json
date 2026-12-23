@@ -1,0 +1,25 @@
+{"source": "FluidR3_GM.sf2", "sha256": "74594e8f4250680adf590507a306655a299935343583256f3b722c48a1bc1cb0", "instruments": {"flute": {"file": "flute.flac", "program": 73, "velocity": 100, "zones": [
+  {"keys": [0, 62], "root": 61, "cents": 0, "offset": 0, "length": 40224, "loop": [29084, 40192], "rate": 44100, "hold": 0.001, "decay": 0, "release": 0.4501, "lowpass": 7999}, 
+  {"keys": [63, 65], "root": 64, "cents": 11, "offset": 40224, "length": 43032, "loop": [31993, 43009], "rate": 44100, "hold": 0.001, "decay": 0, "release": 0.4501, "lowpass": 7999}, 
+  {"keys": [66, 68], "root": 67, "cents": 0, "offset": 83256, "length": 38448, "loop": [28411, 38401], "rate": 44100, "hold": 0.001, "decay": 0, "release": 0.4501, "lowpass": 7999}, 
+  {"keys": [69, 71], "root": 71, "cents": 2, "offset": 121704, "length": 27148, "loop": [16790, 27137], "rate": 44100, "hold": 0.001, "decay": 0, "release": 0.4501, "lowpass": 7999}, 
+  {"keys": [72, 75], "root": 74, "cents": -10, "offset": 148852, "length": 55360, "loop": [44803, 55297], "rate": 44100, "hold": 0.001, "decay": 0, "release": 0.4501, "lowpass": 7999}, 
+  {"keys": [76, 78], "root": 78, "cents": -11, "offset": 204212, "length": 29955, "loop": [19435, 29952], "rate": 44100, "hold": 0.001, "decay": 0, "release": 0.4501, "lowpass": 7999}, 
+  {"keys": [79, 81], "root": 80, "cents": -11, "offset": 234167, "length": 22024, "loop": [11271, 22016], "rate": 44100, "hold": 0.001, "decay": 0, "release": 0.4501, "lowpass": 7999}, 
+  {"keys": [82, 84], "root": 84, "cents": -21, "offset": 256191, "length": 32544, "loop": [22529, 32513], "rate": 44100, "hold": 0.001, "decay": 0, "release": 0.4501, "lowpass": 7999}, 
+  {"keys": [85, 127], "root": 90, "cents": -32, "offset": 288735, "length": 29956, "loop": [18767, 29952], "rate": 44100, "hold": 0.001, "decay": 0, "release": 0.4501, "lowpass": 7999}]}, "electric-piano": {"file": "electric-piano.flac", "program": 4, "velocity": 60, "zones": [
+  {"keys": [40, 45], "root": 40, "cents": 0, "offset": 0, "length": 82840, "loop": [82256, 82791], "rate": 22050, "hold": 4.6995, "decay": 21.0027, "release": 0.08, "lowpass": 15998}, 
+  {"keys": [46, 51], "root": 48, "cents": 0, "offset": 82840, "length": 72040, "loop": [71845, 72014], "rate": 22050, "hold": 4.6509, "decay": 19.4946, "release": 0.08, "lowpass": 15998}, 
+  {"keys": [52, 57], "root": 55, "cents": 0, "offset": 154880, "length": 45024, "loop": [44674, 44899], "rate": 22050, "hold": 2.0, "decay": 14.9977, "release": 0.08, "lowpass": 15998}, 
+  {"keys": [58, 63], "root": 60, "cents": 0, "offset": 199904, "length": 32064, "loop": [31525, 32030], "rate": 22050, "hold": 1.5, "decay": 14.0014, "release": 0.08, "lowpass": 15998}, 
+  {"keys": [64, 69], "root": 67, "cents": 0, "offset": 231968, "length": 39680, "loop": [39435, 39660], "rate": 22050, "hold": 0.5, "decay": 13.2003, "release": 0.08, "lowpass": 15998}, 
+  {"keys": [70, 75], "root": 72, "cents": 0, "offset": 271648, "length": 38920, "loop": [38598, 38893], "rate": 22050, "hold": 0.5, "decay": 12.0003, "release": 0.08, "lowpass": 15998}]}, "bass": {"file": "bass.flac", "program": 33, "velocity": 70, "zones": [
+  {"keys": [0, 28], "root": 28, "cents": 0, "offset": 0, "length": 84656, "loop": [84046, 84581], "rate": 22050, "hold": 4.0, "decay": 39.9928, "release": 0.2, "lowpass": 19913}, 
+  {"keys": [29, 30], "root": 30, "cents": -4, "offset": 84656, "length": 79312, "loop": [78797, 79273], "rate": 22050, "hold": 3.0001, "decay": 38.0107, "release": 0.2, "lowpass": 19913}, 
+  {"keys": [31, 32], "root": 32, "cents": -4, "offset": 163968, "length": 70112, "loop": [69621, 70045], "rate": 22050, "hold": 3.0001, "decay": 36.0019, "release": 0.2, "lowpass": 19913}, 
+  {"keys": [33, 34], "root": 34, "cents": 0, "offset": 234080, "length": 61824, "loop": [61432, 61811], "rate": 22050, "hold": 3.0001, "decay": 34.0009, "release": 0.2, "lowpass": 19913}, 
+  {"keys": [35, 37], "root": 36, "cents": 0, "offset": 295904, "length": 76264, "loop": [75898, 76236], "rate": 22050, "hold": 3.0001, "decay": 32.0, "release": 0.2, "lowpass": 19913}, 
+  {"keys": [38, 39], "root": 39, "cents": 2, "offset": 372168, "length": 68592, "loop": [67984, 68552], "rate": 22050, "hold": 3.0001, "decay": 29.9953, "release": 0.2, "lowpass": 19913}, 
+  {"keys": [40, 42], "root": 41, "cents": 1, "offset": 440760, "length": 65208, "loop": [64937, 65190], "rate": 22050, "hold": 3.0001, "decay": 28.0028, "release": 0.2, "lowpass": 19913}, 
+  {"keys": [43, 47], "root": 43, "cents": 1, "offset": 505968, "length": 95808, "loop": [95058, 95734], "rate": 22050, "hold": 3.0001, "decay": 26.0071, "release": 0.2, "lowpass": 19913}, 
+  {"keys": [48, 84], "root": 48, "cents": 0, "offset": 601776, "length": 64480, "loop": [63955, 64461], "rate": 22050, "hold": 3.0001, "decay": 24.0006, "release": 0.2, "lowpass": 19913}]}}}

@@ -1,0 +1,95 @@
+{
+ "what": "One 8-bar sung section in 4 per song and kind. Kinds with under 10 songs are left out.",
+ "kinds": [
+  {
+   "kind": "cantopop",
+   "songs": 59,
+   "what": "Cantonese songs, 2000 to 2020, chosen by Hong Kong music awards"
+  },
+  {
+   "kind": "cantopop/2000s",
+   "songs": 32,
+   "what": "released in 2000s"
+  },
+  {
+   "kind": "cantopop/2010-2020",
+   "songs": 27,
+   "what": "released in 2010 to 2020"
+  },
+  {
+   "kind": "cantopop/chorus",
+   "songs": 13,
+   "what": "first chorus of 8 bars"
+  },
+  {
+   "kind": "cantopop/pre-chorus",
+   "songs": 19,
+   "what": "first pre-chorus of 8 bars"
+  },
+  {
+   "kind": "cantopop/verse",
+   "songs": 43,
+   "what": "first verse of 8 bars"
+  },
+  {
+   "kind": "pop909",
+   "songs": 403,
+   "what": "Chinese-language pop songs to about 2010; no verse or chorus names"
+  },
+  {
+   "kind": "pop909/fast",
+   "songs": 137,
+   "what": "90 beats a minute or faster"
+  },
+  {
+   "kind": "pop909/middle",
+   "songs": 136,
+   "what": "between the two"
+  },
+  {
+   "kind": "pop909/slow",
+   "songs": 130,
+   "what": "71 beats a minute or slower"
+  },
+  {
+   "kind": "rs200",
+   "songs": 99,
+   "what": "songs on Rolling Stone's 2004 list of 500, 1940s to 2002"
+  },
+  {
+   "kind": "rs200/1960s",
+   "songs": 44,
+   "what": "released in 1960s"
+  },
+  {
+   "kind": "rs200/1970s",
+   "songs": 24,
+   "what": "released in 1970s"
+  },
+  {
+   "kind": "rs200/1980-on",
+   "songs": 25,
+   "what": "released 1980 or later"
+  },
+  {
+   "kind": "rs200/bridge",
+   "songs": 21,
+   "what": "first bridge of 8 bars"
+  },
+  {
+   "kind": "rs200/chorus",
+   "songs": 51,
+   "what": "first chorus of 8 bars"
+  },
+  {
+   "kind": "rs200/verse",
+   "songs": 69,
+   "what": "first verse of 8 bars"
+  }
+ ],
+ "credits": [
+  "RS200: Rolling Stone corpus v2.1, Trevor de Clercq and David Temperley, CC BY 4.0, https://rockcorpus.midside.com/",
+  "Cantopop: A Corpus of Cantonese Popular Music, 2000-2020, Jason Yin Hei Lee, CC BY 4.0, https://github.com/jasonleeubc/Cantopop-corpus",
+  "POP909: POP909 (Wang et al. 2020), sections by Dai et al., chords from POP909-CL (Yao et al.), all MIT, https://github.com/AndyWeasley2004/POP909-CL-Dataset"
+ ]
+}

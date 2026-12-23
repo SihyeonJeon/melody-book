@@ -1,0 +1,1103 @@
+{
+ "stock": "35 melodies written by the agent from chords, tempo and key alone",
+ "note": "The cards count what is there. None has been judged by ear.",
+ "kinds": [
+  "rs200",
+  "rs200/1960s",
+  "rs200/bridge",
+  "rs200/verse",
+  "rs200/1970s",
+  "rs200/chorus",
+  "rs200/1980-on",
+  "pop909",
+  "pop909/fast",
+  "pop909/middle",
+  "pop909/slow",
+  "cantopop",
+  "cantopop/2000s",
+  "cantopop/verse",
+  "cantopop/chorus",
+  "cantopop/pre-chorus",
+  "cantopop/2010-2020"
+ ],
+ "findings": [
+  {
+   "name": "Stops",
+   "text": "The next three cards are one finding seen from three sides: the songs stop, and half of the stock melodies never do. A stop is a wait of 1.5 beats or more to the next note, at least twice the usual wait around it; a line runs from one stop to the next. Lines in 8 bars, middle value: RS200 5, POP909 5, Cantopop 4, stock agent 2. One line from start to end: RS200 3%, POP909 4%, Cantopop 3%, stock agent 49%.",
+   "cards": [
+    {
+     "id": "middle_stop",
+     "gap": "Gap to the stock agent: shown on RS200, POP909, Cantopop.",
+     "name": "Stop at the middle",
+     "what": "After a stop, a new line starts near bar 5: from one beat before its first beat to two beats after.",
+     "needs": "",
+     "example": "xxxx xxxx xxxx xx.. | .xxx xxxx xxxx xxxx",
+     "rates": {
+      "rs200": [
+       0.657,
+       99
+      ],
+      "rs200/1960s": [
+       0.659,
+       44
+      ],
+      "rs200/bridge": [
+       0.476,
+       21
+      ],
+      "rs200/verse": [
+       0.681,
+       69
+      ],
+      "rs200/1970s": [
+       0.708,
+       24
+      ],
+      "rs200/chorus": [
+       0.549,
+       51
+      ],
+      "rs200/1980-on": [
+       0.64,
+       25
+      ],
+      "pop909": [
+       0.829,
+       403
+      ],
+      "pop909/fast": [
+       0.803,
+       137
+      ],
+      "pop909/middle": [
+       0.853,
+       136
+      ],
+      "pop909/slow": [
+       0.831,
+       130
+      ],
+      "cantopop": [
+       0.763,
+       59
+      ],
+      "cantopop/2000s": [
+       0.719,
+       32
+      ],
+      "cantopop/verse": [
+       0.721,
+       43
+      ],
+      "cantopop/chorus": [
+       0.538,
+       13
+      ],
+      "cantopop/pre-chorus": [
+       0.737,
+       19
+      ],
+      "cantopop/2010-2020": [
+       0.815,
+       27
+      ]
+     },
+     "stock": [
+      0.143,
+      35
+     ],
+     "place": "With the same bars in another order, and with the same pitches and waits in random order: RS200 66% (51%, 48%); POP909 83% (53%, 43%); Cantopop 76% (48%, 42%).",
+     "where": "Between the bodies the rates differ: RS200 66%, POP909 83%, Cantopop 76% (p under .001). No difference shown between decades in RS200, verse against chorus in RS200, verse against chorus in Cantopop, 2000s against 2010-2020 in Cantopop, between slow, middle and fast songs in POP909.",
+     "p_against_stock": {
+      "rs200": 1.2e-07,
+      "pop909": 1.1e-16,
+      "cantopop": 6.6e-09
+     },
+     "hits_against_ordinary": "not tested",
+     "heard": "not tested"
+    },
+    {
+     "id": "stop_every_second_bar",
+     "gap": "Gap to the stock agent: shown on RS200, POP909, Cantopop.",
+     "name": "Stop at every second bar line",
+     "what": "After a stop, a new line starts near most of the bars 3, 5 and 7.",
+     "needs": "",
+     "example": "xxxx xx.. xxxx xx.. | xxxx xx.. xxxx xx..",
+     "rates": {
+      "rs200": [
+       0.596,
+       99
+      ],
+      "rs200/1960s": [
+       0.636,
+       44
+      ],
+      "rs200/bridge": [
+       0.429,
+       21
+      ],
+      "rs200/verse": [
+       0.667,
+       69
+      ],
+      "rs200/1970s": [
+       0.708,
+       24
+      ],
+      "rs200/chorus": [
+       0.471,
+       51
+      ],
+      "rs200/1980-on": [
+       0.48,
+       25
+      ],
+      "pop909": [
+       0.789,
+       403
+      ],
+      "pop909/fast": [
+       0.715,
+       137
+      ],
+      "pop909/middle": [
+       0.838,
+       136
+      ],
+      "pop909/slow": [
+       0.815,
+       130
+      ],
+      "cantopop": [
+       0.61,
+       59
+      ],
+      "cantopop/2000s": [
+       0.656,
+       32
+      ],
+      "cantopop/verse": [
+       0.628,
+       43
+      ],
+      "cantopop/chorus": [
+       0.538,
+       13
+      ],
+      "cantopop/pre-chorus": [
+       0.632,
+       19
+      ],
+      "cantopop/2010-2020": [
+       0.556,
+       27
+      ]
+     },
+     "stock": [
+      0.143,
+      35
+     ],
+     "place": "With the same bars in another order, and with the same pitches and waits in random order: RS200 60% (51%, 42%); POP909 79% (56%, 41%); Cantopop 61% (48%, 37%).",
+     "where": "Between the bodies the rates differ: RS200 60%, POP909 79%, Cantopop 61% (p under .001). Verse against chorus in RS200 the rates differ: verse 67%, chorus 47% (p .046). Between slow, middle and fast songs in POP909 the rates differ: slow 82%, middle 84%, fast 72% (p .033). No difference shown between decades in RS200, verse against chorus in Cantopop, 2000s against 2010-2020 in Cantopop.",
+     "p_against_stock": {
+      "rs200": 3.3e-06,
+      "pop909": 1.7e-14,
+      "cantopop": 1.1e-05
+     },
+     "hits_against_ordinary": "not tested",
+     "heard": "not tested"
+    },
+    {
+     "id": "last_bar_open",
+     "gap": "Gap to the stock agent: shown on RS200, POP909, Cantopop.",
+     "name": "Last bar left open",
+     "what": "Bar 8 has at most a third of the notes that the other bars have on average.",
+     "needs": "",
+     "example": "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx x...",
+     "rates": {
+      "rs200": [
+       0.505,
+       99
+      ],
+      "rs200/1960s": [
+       0.568,
+       44
+      ],
+      "rs200/bridge": [
+       0.333,
+       21
+      ],
+      "rs200/verse": [
+       0.478,
+       69
+      ],
+      "rs200/1970s": [
+       0.5,
+       24
+      ],
+      "rs200/chorus": [
+       0.569,
+       51
+      ],
+      "rs200/1980-on": [
+       0.36,
+       25
+      ],
+      "pop909": [
+       0.727,
+       403
+      ],
+      "pop909/fast": [
+       0.701,
+       137
+      ],
+      "pop909/middle": [
+       0.809,
+       136
+      ],
+      "pop909/slow": [
+       0.669,
+       130
+      ],
+      "cantopop": [
+       0.593,
+       59
+      ],
+      "cantopop/2000s": [
+       0.531,
+       32
+      ],
+      "cantopop/verse": [
+       0.558,
+       43
+      ],
+      "cantopop/chorus": [
+       0.538,
+       13
+      ],
+      "cantopop/pre-chorus": [
+       0.632,
+       19
+      ],
+      "cantopop/2010-2020": [
+       0.667,
+       27
+      ]
+     },
+     "stock": [
+      0.0,
+      35
+     ],
+     "place": "With the same bars in another order, and with the same pitches and waits in random order: RS200 51% (17%, 48%); POP909 73% (15%, 72%); Cantopop 59% (12%, 61%).",
+     "where": "Between the bodies the rates differ: RS200 51%, POP909 73%, Cantopop 59% (p under .001). Between slow, middle and fast songs in POP909 the rates differ: slow 67%, middle 81%, fast 70% (p .026). No difference shown between decades in RS200, verse against chorus in RS200, verse against chorus in Cantopop, 2000s against 2010-2020 in Cantopop.",
+     "p_against_stock": {
+      "rs200": 4.6e-09,
+      "pop909": 7.2e-19,
+      "cantopop": 3.2e-10
+     },
+     "hits_against_ordinary": "not tested",
+     "heard": "not tested"
+    }
+   ]
+  },
+  {
+   "name": "Where lines start",
+   "text": "Every stock melody starts on beat 1 of bar 1.",
+   "cards": [
+    {
+     "id": "starts_before_the_bar",
+     "gap": "Gap to the stock agent: shown on RS200, POP909, Cantopop.",
+     "name": "Start before bar 1",
+     "what": "The section starts up to one bar before its first bar line.",
+     "needs": "",
+     "example": "..xx | xxxx xxxx ...",
+     "rates": {
+      "rs200": [
+       0.354,
+       99
+      ],
+      "rs200/1960s": [
+       0.386,
+       44
+      ],
+      "rs200/bridge": [
+       0.286,
+       21
+      ],
+      "rs200/verse": [
+       0.377,
+       69
+      ],
+      "rs200/1970s": [
+       0.292,
+       24
+      ],
+      "rs200/chorus": [
+       0.333,
+       51
+      ],
+      "rs200/1980-on": [
+       0.28,
+       25
+      ],
+      "pop909": [
+       0.347,
+       403
+      ],
+      "pop909/fast": [
+       0.292,
+       137
+      ],
+      "pop909/middle": [
+       0.375,
+       136
+      ],
+      "pop909/slow": [
+       0.377,
+       130
+      ],
+      "cantopop": [
+       0.492,
+       59
+      ],
+      "cantopop/2000s": [
+       0.562,
+       32
+      ],
+      "cantopop/verse": [
+       0.535,
+       43
+      ],
+      "cantopop/chorus": [
+       0.308,
+       13
+      ],
+      "cantopop/pre-chorus": [
+       0.632,
+       19
+      ],
+      "cantopop/2010-2020": [
+       0.407,
+       27
+      ]
+     },
+     "stock": [
+      0.0,
+      35
+     ],
+     "place": "With the same pitches and waits in random order the start stays where it was, so that comparison says nothing here.",
+     "where": "No difference shown between the bodies, between decades in RS200, verse against chorus in RS200, verse against chorus in Cantopop, 2000s against 2010-2020 in Cantopop, between slow, middle and fast songs in POP909.",
+     "p_against_stock": {
+      "rs200": 7.3e-06,
+      "pop909": 1.4e-06,
+      "cantopop": 6.6e-08
+     },
+     "hits_against_ordinary": "not tested",
+     "heard": "not tested"
+    },
+    {
+     "id": "starts_inside_the_bar",
+     "gap": "Gap to the stock agent: shown on RS200, POP909, Cantopop.",
+     "name": "Lines start inside the bar",
+     "what": "Most lines start after beat 1 and before the last beat of a bar.",
+     "needs": "",
+     "example": ".xxx xxx. | .xxx xxx.",
+     "rates": {
+      "rs200": [
+       0.525,
+       99
+      ],
+      "rs200/1960s": [
+       0.591,
+       44
+      ],
+      "rs200/bridge": [
+       0.476,
+       21
+      ],
+      "rs200/verse": [
+       0.551,
+       69
+      ],
+      "rs200/1970s": [
+       0.583,
+       24
+      ],
+      "rs200/chorus": [
+       0.588,
+       51
+      ],
+      "rs200/1980-on": [
+       0.36,
+       25
+      ],
+      "pop909": [
+       0.303,
+       403
+      ],
+      "pop909/fast": [
+       0.314,
+       137
+      ],
+      "pop909/middle": [
+       0.338,
+       136
+      ],
+      "pop909/slow": [
+       0.254,
+       130
+      ],
+      "cantopop": [
+       0.339,
+       59
+      ],
+      "cantopop/2000s": [
+       0.219,
+       32
+      ],
+      "cantopop/verse": [
+       0.279,
+       43
+      ],
+      "cantopop/chorus": [
+       0.308,
+       13
+      ],
+      "cantopop/pre-chorus": [
+       0.421,
+       19
+      ],
+      "cantopop/2010-2020": [
+       0.481,
+       27
+      ]
+     },
+     "stock": [
+      0.029,
+      35
+     ],
+     "place": "With the same bars in another order, and with the same pitches and waits in random order: RS200 53% (43%, 62%); POP909 30% (23%, 54%); Cantopop 34% (29%, 49%).",
+     "where": "Between the bodies the rates differ: RS200 53%, POP909 30%, Cantopop 34% (p under .001). No difference shown between decades in RS200, verse against chorus in RS200, verse against chorus in Cantopop, 2000s against 2010-2020 in Cantopop, between slow, middle and fast songs in POP909.",
+     "p_against_stock": {
+      "rs200": 3.6e-08,
+      "pop909": 0.00013,
+      "cantopop": 0.00026
+     },
+     "hits_against_ordinary": "not tested",
+     "heard": "not tested"
+    }
+   ]
+  },
+  {
+   "name": "First notes of a line",
+   "text": "",
+   "cards": [
+    {
+     "id": "knock",
+     "gap": "Gap to the stock agent: shown on RS200, POP909, Cantopop.",
+     "name": "Same pitch twice at the start",
+     "what": "Most lines open with the same pitch sung twice or more.",
+     "needs": "",
+     "example": "line: a a ..., next line: b b ...",
+     "rates": {
+      "rs200": [
+       0.394,
+       99
+      ],
+      "rs200/1960s": [
+       0.273,
+       44
+      ],
+      "rs200/bridge": [
+       0.286,
+       21
+      ],
+      "rs200/verse": [
+       0.464,
+       69
+      ],
+      "rs200/1970s": [
+       0.375,
+       24
+      ],
+      "rs200/chorus": [
+       0.373,
+       51
+      ],
+      "rs200/1980-on": [
+       0.56,
+       25
+      ],
+      "pop909": [
+       0.342,
+       403
+      ],
+      "pop909/fast": [
+       0.358,
+       137
+      ],
+      "pop909/middle": [
+       0.36,
+       136
+      ],
+      "pop909/slow": [
+       0.308,
+       130
+      ],
+      "cantopop": [
+       0.305,
+       59
+      ],
+      "cantopop/2000s": [
+       0.219,
+       32
+      ],
+      "cantopop/verse": [
+       0.279,
+       43
+      ],
+      "cantopop/chorus": [
+       0.308,
+       13
+      ],
+      "cantopop/pre-chorus": [
+       0.474,
+       19
+      ],
+      "cantopop/2010-2020": [
+       0.407,
+       27
+      ]
+     },
+     "stock": [
+      0.0,
+      35
+     ],
+     "place": "With the same bars in another order, and with the same pitches and waits in random order: RS200 39% (38%, 20%); POP909 34% (33%, 12%); Cantopop 31% (27%, 10%).",
+     "where": "No difference shown between the bodies, between decades in RS200, verse against chorus in RS200, verse against chorus in Cantopop, 2000s against 2010-2020 in Cantopop, between slow, middle and fast songs in POP909.",
+     "p_against_stock": {
+      "rs200": 6.9e-07,
+      "pop909": 1.4e-06,
+      "cantopop": 8.4e-05
+     },
+     "hits_against_ordinary": "not tested",
+     "heard": "not tested"
+    }
+   ]
+  },
+  {
+   "name": "Bars that come back",
+   "text": "",
+   "cards": [
+    {
+     "id": "same_start_new_ending",
+     "gap": "Gap to the stock agent: not shown on RS200, POP909, Cantopop.",
+     "name": "Same start, new ending",
+     "what": "Bar 5 brings back bar 1 in places and pitches; bar 8 differs from bar 4.",
+     "needs": "",
+     "example": "A B C D | A . . E",
+     "rates": {
+      "rs200": [
+       0.177,
+       96
+      ],
+      "rs200/1960s": [
+       0.143,
+       42
+      ],
+      "rs200/bridge": [
+       0.25,
+       16
+      ],
+      "rs200/verse": [
+       0.145,
+       69
+      ],
+      "rs200/1970s": [
+       0.261,
+       23
+      ],
+      "rs200/chorus": [
+       0.24,
+       50
+      ],
+      "rs200/1980-on": [
+       0.16,
+       25
+      ],
+      "pop909": [
+       0.152,
+       402
+      ],
+      "pop909/fast": [
+       0.11,
+       136
+      ],
+      "pop909/middle": [
+       0.162,
+       136
+      ],
+      "pop909/slow": [
+       0.185,
+       130
+      ],
+      "cantopop": [
+       0.19,
+       58
+      ],
+      "cantopop/2000s": [
+       0.226,
+       31
+      ],
+      "cantopop/verse": [
+       0.167,
+       42
+      ],
+      "cantopop/chorus": [
+       0.538,
+       13
+      ],
+      "cantopop/pre-chorus": [
+       0.053,
+       19
+      ],
+      "cantopop/2010-2020": [
+       0.148,
+       27
+      ]
+     },
+     "stock": [
+      0.171,
+      35
+     ],
+     "place": "With the same bars in another order, and with the same pitches and waits in random order: RS200 18% (5%, 0%); POP909 15% (2%, 0%); Cantopop 19% (4%, 0%).",
+     "where": "Verse against chorus in Cantopop the rates differ: verse 17%, chorus 54% (p .013). No difference shown between the bodies, between decades in RS200, verse against chorus in RS200, 2000s against 2010-2020 in Cantopop, between slow, middle and fast songs in POP909.",
+     "p_against_stock": {
+      "rs200": 1.0,
+      "pop909": 0.81,
+      "cantopop": 1.0
+     },
+     "hits_against_ordinary": "not tested",
+     "heard": "not tested"
+    }
+   ]
+  },
+  {
+   "name": "What the stock agent does more often than the songs",
+   "text": "",
+   "cards": [
+    {
+     "id": "copied_rhythm",
+     "gap": "Gap to the stock agent: shown on RS200, POP909, Cantopop.",
+     "name": "Second half copies the rhythm",
+     "what": "Bars 5 to 8 have the rhythm of bars 1 to 4 with other pitches.",
+     "needs": "",
+     "example": "rhythm r s t u | r s t u",
+     "rates": {
+      "rs200": [
+       0.082,
+       98
+      ],
+      "rs200/1960s": [
+       0.0,
+       44
+      ],
+      "rs200/bridge": [
+       0.05,
+       20
+      ],
+      "rs200/verse": [
+       0.116,
+       69
+      ],
+      "rs200/1970s": [
+       0.087,
+       23
+      ],
+      "rs200/chorus": [
+       0.02,
+       51
+      ],
+      "rs200/1980-on": [
+       0.16,
+       25
+      ],
+      "pop909": [
+       0.241,
+       403
+      ],
+      "pop909/fast": [
+       0.285,
+       137
+      ],
+      "pop909/middle": [
+       0.213,
+       136
+      ],
+      "pop909/slow": [
+       0.223,
+       130
+      ],
+      "cantopop": [
+       0.254,
+       59
+      ],
+      "cantopop/2000s": [
+       0.281,
+       32
+      ],
+      "cantopop/verse": [
+       0.256,
+       43
+      ],
+      "cantopop/chorus": [
+       0.308,
+       13
+      ],
+      "cantopop/pre-chorus": [
+       0.211,
+       19
+      ],
+      "cantopop/2010-2020": [
+       0.222,
+       27
+      ]
+     },
+     "stock": [
+      0.829,
+      35
+     ],
+     "place": "With the same bars in another order, and with the same pitches and waits in random order: RS200 8% (5%, 1%); POP909 24% (13%, 1%); Cantopop 25% (16%, 2%).",
+     "where": "Between the bodies the rates differ: RS200 8%, POP909 24%, Cantopop 25% (p .001). Between decades in RS200 the rates differ: 1960s 0%, 1970s 9%, 1980-on 16% (p .038). No difference shown verse against chorus in RS200, verse against chorus in Cantopop, 2000s against 2010-2020 in Cantopop, between slow, middle and fast songs in POP909.",
+     "p_against_stock": {
+      "rs200": 2.4e-16,
+      "pop909": 5.4e-12,
+      "cantopop": 5.5e-08
+     },
+     "hits_against_ordinary": "not tested",
+     "heard": "not tested"
+    },
+    {
+     "id": "open_then_closed",
+     "gap": "Gap to the stock agent: shown on RS200, POP909, Cantopop.",
+     "name": "Open first half, closed second half",
+     "what": "Bar 4 ends away from the keynote and bar 8 ends on it.",
+     "needs": "key",
+     "example": "... other note | ... keynote",
+     "rates": {
+      "rs200": [
+       0.204,
+       98
+      ],
+      "rs200/1960s": [
+       0.159,
+       44
+      ],
+      "rs200/bridge": [
+       0.2,
+       20
+      ],
+      "rs200/verse": [
+       0.217,
+       69
+      ],
+      "rs200/1970s": [
+       0.174,
+       23
+      ],
+      "rs200/chorus": [
+       0.235,
+       51
+      ],
+      "rs200/1980-on": [
+       0.28,
+       25
+      ],
+      "pop909": [
+       0.352,
+       403
+      ],
+      "pop909/fast": [
+       0.248,
+       137
+      ],
+      "pop909/middle": [
+       0.404,
+       136
+      ],
+      "pop909/slow": [
+       0.408,
+       130
+      ],
+      "cantopop": [
+       0.22,
+       59
+      ],
+      "cantopop/2000s": [
+       0.25,
+       32
+      ],
+      "cantopop/verse": [
+       0.233,
+       43
+      ],
+      "cantopop/chorus": [
+       0.692,
+       13
+      ],
+      "cantopop/pre-chorus": [
+       0.053,
+       19
+      ],
+      "cantopop/2010-2020": [
+       0.185,
+       27
+      ]
+     },
+     "stock": [
+      0.829,
+      35
+     ],
+     "place": "With the same bars in another order, and with the same pitches and waits in random order: RS200 20% (18%, 18%); POP909 35% (17%, 17%); Cantopop 22% (14%, 13%).",
+     "where": "Between the bodies the rates differ: RS200 20%, POP909 35%, Cantopop 22% (p .003). Verse against chorus in Cantopop the rates differ: verse 23%, chorus 69% (p .002). Between slow, middle and fast songs in POP909 the rates differ: slow 41%, middle 40%, fast 25% (p .007). No difference shown between decades in RS200, verse against chorus in RS200, 2000s against 2010-2020 in Cantopop.",
+     "p_against_stock": {
+      "rs200": 7.9e-11,
+      "pop909": 5.3e-08,
+      "cantopop": 8.1e-09
+     },
+     "hits_against_ordinary": "not tested",
+     "heard": "not tested"
+    },
+    {
+     "id": "arch",
+     "gap": "Gap to the stock agent: shown on RS200; not shown on POP909, Cantopop.",
+     "name": "Lines rise and fall",
+     "what": "In most lines the highest note is neither the first nor the last.",
+     "needs": "",
+     "example": "line: low, high, low",
+     "rates": {
+      "rs200": [
+       0.439,
+       98
+      ],
+      "rs200/1960s": [
+       0.432,
+       44
+      ],
+      "rs200/bridge": [
+       0.286,
+       21
+      ],
+      "rs200/verse": [
+       0.478,
+       69
+      ],
+      "rs200/1970s": [
+       0.333,
+       24
+      ],
+      "rs200/chorus": [
+       0.408,
+       49
+      ],
+      "rs200/1980-on": [
+       0.52,
+       25
+      ],
+      "pop909": [
+       0.593,
+       403
+      ],
+      "pop909/fast": [
+       0.555,
+       137
+      ],
+      "pop909/middle": [
+       0.618,
+       136
+      ],
+      "pop909/slow": [
+       0.608,
+       130
+      ],
+      "cantopop": [
+       0.576,
+       59
+      ],
+      "cantopop/2000s": [
+       0.656,
+       32
+      ],
+      "cantopop/verse": [
+       0.628,
+       43
+      ],
+      "cantopop/chorus": [
+       0.615,
+       13
+      ],
+      "cantopop/pre-chorus": [
+       0.316,
+       19
+      ],
+      "cantopop/2010-2020": [
+       0.481,
+       27
+      ]
+     },
+     "stock": [
+      0.771,
+      35
+     ],
+     "place": "With the same bars in another order, and with the same pitches and waits in random order: RS200 44% (37%, 50%); POP909 59% (55%, 62%); Cantopop 58% (51%, 66%).",
+     "where": "Between the bodies the rates differ: RS200 44%, POP909 59%, Cantopop 58% (p .023). No difference shown between decades in RS200, verse against chorus in RS200, verse against chorus in Cantopop, 2000s against 2010-2020 in Cantopop, between slow, middle and fast songs in POP909.",
+     "p_against_stock": {
+      "rs200": 0.00077,
+      "pop909": 0.046,
+      "cantopop": 0.074
+     },
+     "hits_against_ordinary": "not tested",
+     "heard": "not tested"
+    }
+   ]
+  },
+  {
+   "name": "Three at once",
+   "text": "The second card holds the first one, the middle stop and the open last bar together.",
+   "cards": [
+    {
+     "id": "lean",
+     "gap": "Gap to the stock agent: not shown on RS200, POP909.",
+     "name": "Step into the last note",
+     "what": "In at least one line the next-to-last note is outside the chord and the last note is one step away, inside it.",
+     "needs": "chords",
+     "example": "line: ... outside, inside",
+     "rates": {
+      "rs200": [
+       0.606,
+       99
+      ],
+      "rs200/1960s": [
+       0.682,
+       44
+      ],
+      "rs200/bridge": [
+       0.476,
+       21
+      ],
+      "rs200/verse": [
+       0.609,
+       69
+      ],
+      "rs200/1970s": [
+       0.583,
+       24
+      ],
+      "rs200/chorus": [
+       0.627,
+       51
+      ],
+      "rs200/1980-on": [
+       0.56,
+       25
+      ],
+      "pop909": [
+       0.697,
+       402
+      ],
+      "pop909/fast": [
+       0.664,
+       137
+      ],
+      "pop909/middle": [
+       0.689,
+       135
+      ],
+      "pop909/slow": [
+       0.738,
+       130
+      ]
+     },
+     "stock": [
+      0.457,
+      35
+     ],
+     "place": "With the same bars in another order, and with the same pitches and waits in random order: RS200 61% (55%, 32%); POP909 70% (63%, 30%).",
+     "where": "No difference shown between the bodies, between decades in RS200, verse against chorus in RS200, between slow, middle and fast songs in POP909.",
+     "p_against_stock": {
+      "rs200": 0.16,
+      "pop909": 0.0073
+     },
+     "hits_against_ordinary": "not tested",
+     "heard": "not tested"
+    },
+    {
+     "id": "three_together",
+     "gap": "Gap to the stock agent: shown on RS200, POP909.",
+     "name": "Middle stop, open last bar and a step into a last note",
+     "what": "All three in the same 8 bars.",
+     "needs": "chords",
+     "example": "xxxx xxxx xxxx xx.. | .xxx xxxx xxxx x...",
+     "rates": {
+      "rs200": [
+       0.182,
+       99
+      ],
+      "rs200/1960s": [
+       0.25,
+       44
+      ],
+      "rs200/bridge": [
+       0.048,
+       21
+      ],
+      "rs200/verse": [
+       0.188,
+       69
+      ],
+      "rs200/1970s": [
+       0.167,
+       24
+      ],
+      "rs200/chorus": [
+       0.176,
+       51
+      ],
+      "rs200/1980-on": [
+       0.12,
+       25
+      ],
+      "pop909": [
+       0.428,
+       402
+      ],
+      "pop909/fast": [
+       0.358,
+       137
+      ],
+      "pop909/middle": [
+       0.511,
+       135
+      ],
+      "pop909/slow": [
+       0.415,
+       130
+      ]
+     },
+     "stock": [
+      0.0,
+      35
+     ],
+     "place": "With the same bars in another order, and with the same pitches and waits in random order: RS200 18% (4%, 8%); POP909 43% (5%, 11%). Found on RS200 among 2,951 combinations tried; counted on POP909 afterwards.",
+     "where": "Between the bodies the rates differ: RS200 18%, POP909 43% (p under .001). Between slow, middle and fast songs in POP909 the rates differ: slow 42%, middle 51%, fast 36% (p .029). No difference shown between decades in RS200, verse against chorus in RS200.",
+     "p_against_stock": {
+      "rs200": 0.0035,
+      "pop909": 1.5e-08
+     },
+     "hits_against_ordinary": "not tested",
+     "heard": "not tested"
+    }
+   ]
+  }
+ ]
+}
