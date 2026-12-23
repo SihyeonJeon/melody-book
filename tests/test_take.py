@@ -28,6 +28,11 @@ class Take(unittest.TestCase):
         try: good, extra = take.items('f', 'x', 'C', 'C', 4)
         finally: book.check = old
         self.assertEqual(good, [('line 1 starts at bar 1 beat 1', True), ('line 1 has its last note start at bar 2 beat 1', False), ('line 1 something new about it', False), ('a whole new thing (within 1)', True)]); self.assertEqual(extra, '')
+    def test_a_change_after_a_version_was_sent_keeps_what_the_user_said(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.mkdir(d + '/t'); f = d + '/t/melody.mid'; go = lambda *w: run('finish', f, '--kind', 'rs200', '--seed', '5', '--plan', PLAN, '--key', KEY, '--chords', CHORDS, '--workspace', d, *w)[1]; put = lambda up: midi.write(f, [(s + 4, l, p + up) for s, l, p in FOLLOWS])
+            put(0); self.assertIn('\nFINISHED.', go()); put(12); t = go(); self.assertIn('NOT CHECKED. You have sent a version of this melody already.', t); self.assertNotIn('MEDIA:', t)
+            t = go('--words', 'an octave higher, please'); self.assertIn('Check 1 of 6. ', t); self.assertIn('\nFINISHED.', t); self.assertIn('the user said: an octave higher, please', run('draw', '--kind', 'rs200', '--workspace', d)[1])
     def test_finish(self):
         with tempfile.TemporaryDirectory() as d:
             f = d + '/melody.mid'; go = lambda: run('finish', f, '--kind', 'rs200', '--seed', '5', '--plan', PLAN, '--key', KEY, '--chords', CHORDS)[1]; put = lambda notes: midi.write(f, [(s + 4, l, p) for s, l, p in notes])

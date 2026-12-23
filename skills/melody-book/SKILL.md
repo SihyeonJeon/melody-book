@@ -46,12 +46,14 @@ Work in a new folder of the workspace, in this order. The user gets audio with e
    f.save('melody.mid')
    ```
 
-4. Check, render and get the closing lines, all with one command: `uv run --no-project --script {baseDir}/take.py finish melody.mid --kind KIND --seed N --plan ID --key KEY --chords "CHORDS"`. N is the seed `draw` printed, ID the layout you chose. KEY is written `C`, `Eb` or `Am`. CHORDS has one entry per bar between `|` signs, two chords in a bar with a space between them: `"Gm | Gm | Am | Am | Gm | Gm | Bb Am | Gm C"`. While it prints `NOT FINISHED`, do what that line says and run it again. It counts versions of the melody, up to six, and the same file twice counts once. A line's end in the layout is the place where its last note starts.
+4. Check, render and get the closing lines, all with one command: `uv run --no-project --script {baseDir}/take.py finish melody.mid --kind KIND --seed N --plan ID --key KEY --chords "CHORDS"`. N is the seed `draw` printed, ID the layout you chose. KEY is written `C`, `Eb` or `Am`. CHORDS has one entry per bar between `|` signs, two chords in a bar with a space between them: `"Gm | Gm | Am | Am | Gm | Gm | Bb Am | Gm C"`. While it prints `NOT FINISHED`, do what that line says and run it again. It counts versions of the melody, up to six, and the same file twice counts once. A new line starts where a note comes 1.5 beats or more after the start of the note before it, and at least twice as long after it as is usual around there. A line ends where its last note starts.
    The check judges the file, and you do not grade your own melody. The user decides whether it is good.
 5. Reply in the form the user asked for, then end the reply with the four closing lines, copied as they are: the kind, seed and layout with what was found and what is missing; the copy check; and two `MEDIA:` lines, each on a line by itself. The `MEDIA:` lines send the MIDI file and the audio. A link to a file in your workspace does not open for the user, and no message tool is needed. Never tell the user that a melody is free of borrowing.
 
 For scale, two published measurements of recent chart songs: the top ten of Japan's yearly charts, 2009 to 2022, average 5.6 notes a bar (Mori 2025, Cognitive Studies 32(3)); the top five of the US year-end chart from 2000 on, 6.3 notes a bar (Hamilton and Pearce 2024, Scientific Reports 14:14749).
 
-When the user says what they think of a melody, keep their words as they wrote them: `python3 {baseDir}/verdicts.py add --take FOLDER --kind KIND --seed N --plan ID --words "THEIR WORDS"`.
+When the user says anything about a melody you sent, keep it, also when it is a wish for a change. Their words steer the next melody, because `take.py draw` prints them.
 
-When the user asks for a change to a melody you wrote, keep its plan, change what they asked for, and go on from step 4. When they ask for another take, go back to step 2.
+- They want it changed: keep its layout and seed, change what they asked for, and run step 4 with `--words "THEIR WORDS"` added, as they wrote them. That keeps the words too.
+- They want another take: `python3 {baseDir}/verdicts.py add --take FOLDER --kind KIND --seed N --plan ID --words "THEIR WORDS"`, then go back to step 2.
+- They only say what they think: the same `verdicts.py` command, then answer them.

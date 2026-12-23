@@ -16,6 +16,15 @@ def show(path):
     with open(path, encoding='utf8') as f:
         for l in f:
             if l.strip(): v = json.loads(l); print(f'{v["date"]}  {v["take"]}  kind {v["kind"]}, seed {v["seed"]}, plan {v["plan"]}\n  the user said: {v["words"]}')
+def add(path, take, kind, seed, plan, words):
+    """once per remark: the same words about the same take are kept one time"""
+    line = dict(take=take, kind=kind, seed=None if seed is None else str(seed), plan=plan, words=words)
+    if os.path.exists(path):
+        with open(path, encoding='utf8') as f:
+            if any({k: v for k, v in json.loads(l).items() if k != 'date'} == line for l in f if l.strip()): return
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'a', encoding='utf8') as f: f.write(json.dumps(dict(date=datetime.datetime.now().astimezone().isoformat(timespec='minutes'), **line), ensure_ascii=False) + '\n')
+    print('kept in ' + path)
 def main():
     A = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     A.add_argument('do', choices=['show', 'add'])
@@ -24,7 +33,5 @@ def main():
     if not path: sys.exit('give the workspace folder with --workspace')
     if a.do == 'show': show(path); return
     if not (a.take and a.words and a.words.strip()): sys.exit('add needs --take and --words')
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, 'a', encoding='utf8') as f: f.write(json.dumps(dict(date=datetime.datetime.now().astimezone().isoformat(timespec='minutes'), take=a.take, kind=a.kind, seed=a.seed, plan=a.plan, words=a.words), ensure_ascii=False) + '\n')
-    print('kept in ' + path)
+    add(path, a.take, a.kind, a.seed, a.plan, a.words)
 if __name__ == '__main__': main()
