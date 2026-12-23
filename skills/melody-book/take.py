@@ -1,0 +1,59 @@
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["mido==1.3.3", "numpy>=1.26", "soundfile==0.14.0"]
+# ///
+"""One melody from layout to reply.
+
+  uv run --no-project --script take.py draw --kind KIND [--seed N]
+        what the listener said about earlier melodies, a seed picked by chance unless one is given, and three layouts drawn with it
+  uv run --no-project --script take.py finish melody.mid --kind KIND --seed N --plan ID --key KEY --chords "Gm | Bb Am | ..." [--bar1 4]
+        checks the file against the layout, renders it to melody.mp3 beside it, and prints the reply to send
+
+Each `finish` adds a line to checks.jsonl beside the MIDI file: what was found, what was missing, and the file's hash."""
+import argparse, contextlib, hashlib, io, json, os, random, re, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.dont_write_bytecode = True; sys.path[:0] = [HERE, HERE + '/book']
+import book, verdicts
+CHECKS = 6            # the first check and five revisions
+
+def draw(kind, seed, workspace):
+    path = verdicts.place(workspace)
+    print('What the listener said about earlier melodies:'); verdicts.show(path) if path else print('no verdicts yet')
+    seed = seed or random.SystemRandom().randrange(1, 10 ** 6); print(f'\nKind {kind}, seed {seed}. Choose one of these three layouts.'); book.plan(kind, 3, seed, None)
+
+def items(path, plan, key, chords, bar1):
+    """the items of the plan as (text, found or not), and the bars that come back although the plan has none there"""
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out): book.check(path, plan, key, chords, bar1)
+    rows = out.getvalue().split('\nPlan ')[1].split('\n')[2:]; good, extra = [], ''; line = ''
+    for r in rows:
+        m = re.match(r'  (line \d+) (starts at .*): (found|not found); (ends at .*): (found|not found)$', r)
+        if m: line = m[1]; good += [(f'{line} {m[2]}', m[3] == 'found'), (f'{line} {m[4]}', m[5] == 'found')]
+        elif r.startswith('  returns the plan does not have: '): extra = r.split(': ', 1)[1]
+        elif m := re.match(r'(\s+)(.*): (found|not found)$', r): good.append(((line + ' ' if len(m[1]) > 2 else '') + m[2], m[3] == 'found'))
+    return good, extra
+
+def finish(a):
+    import render
+    notes, tempo, given = render.read(a.file); good, extra = items(a.file, a.plan, a.key, a.chords, a.bar1); missing = [t for t, ok in good if not ok]
+    log = os.path.join(os.path.dirname(os.path.abspath(a.file)), 'checks.jsonl'); before = [json.loads(l) for l in open(log, encoding='utf8')] if os.path.exists(log) else []
+    sha = hashlib.sha256(open(a.file, 'rb').read()).hexdigest(); run = sum(x['plan'] == a.plan and x['seed'] == a.seed for x in before) + 1
+    with open(log, 'a', encoding='utf8') as f: f.write(json.dumps(dict(run=run, kind=a.kind, seed=a.seed, plan=a.plan, items=len(good), missing=missing, returns_not_in_plan=extra, sha256=sha)) + '\n')
+    mp3 = os.path.splitext(os.path.abspath(a.file))[0] + '.mp3'; out = io.StringIO()
+    with contextlib.redirect_stdout(out): render.main([a.file, mp3, '--chords', a.chords, '--bar1', str(a.bar1)])
+    print(out.getvalue().split('\n')[0]); over = sum(y[0] < x[1] - 1e-6 for x, y in zip(notes, notes[1:]))
+    if over: print(f'{over} notes start before the one before them has ended; a melody is one line')
+    f, mode = book.key(a.key); f = f if mode == 'maj' else (f + 3) % 12; names = 'C Db D Eb E F Gb G Ab A Bb B'.split() if f in (1, 3, 5, 8, 10) else 'C C# D D# E F F# G G# A A# B'.split()
+    say = f'{len(good) - len(missing)} of {len(good)} items of the layout found.' + (' Not found: ' + '; '.join(missing) + '.' if missing else '') + (f' Bars that come back although the layout has none there: {extra}.' if extra else '')
+    print(f'\nREPLY\nKind {a.kind}, seed {a.seed}, layout {a.plan}. {say}\n\n| Bar | Beat | Pitch | Length in beats |\n|---|---|---|---|')
+    for s, e, p in notes: b = s - a.bar1 + 1e-6; print(f'| {int(b // 4) + 1} | {round(b % 4 + 1, 2):g} | {names[p % 12]}{p // 12 - 1} | {round(e - s, 2):g} |')
+    print(f'\nMEDIA:{mp3}\nEND OF REPLY\n')
+    if missing and run < CHECKS: print(f'NOT FINISHED. Check {run} of {CHECKS}: {len(missing)} item' + 's' * (len(missing) > 1) + ' of the layout not found. Change the melody and run this command again before you reply.')
+    else: print('FINISHED. Send the reply above with its MEDIA line on a line by itself; that line attaches the audio. You can add words of your own.')
+
+if __name__ == '__main__':
+    A = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); A.add_argument('do', choices=['draw', 'finish']); A.add_argument('file', nargs='?')
+    for k in ('kind', 'plan', 'key', 'chords', 'workspace'): A.add_argument('--' + k)
+    A.add_argument('--seed', type=int); A.add_argument('--bar1', type=float, default=4); a = A.parse_args(); need = ['kind'] if a.do == 'draw' else ['file', 'kind', 'seed', 'plan', 'key', 'chords']
+    if lack := [k for k in need if getattr(a, k) is None]: A.error(f'{a.do} needs ' + ', '.join('the MIDI file' if k == 'file' else '--' + k for k in lack))
+    if a.kind not in (K := [k['kind'] for k in book.load('kinds.json')['kinds']]): sys.exit(f'{a.kind} is not in the book. The kinds: ' + ', '.join(K))
+    draw(a.kind, a.seed, a.workspace) if a.do == 'draw' else finish(a)

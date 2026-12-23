@@ -22,12 +22,13 @@ rs200-n144
 | Step | Done by |
 |---|---|
 | Choosing a kind of song and one of three layouts, writing the notes | the agent |
-| Drawing the layouts | `book.py plan`, from a kind and a seed: the same two draw the same three |
+| Drawing the layouts | `take.py draw` picks a seed by chance; a kind and a seed always draw the same three |
 | Saying whether the file has the lines, returns and highest note of its layout | `book.py check`, which reads the MIDI file. No model is asked |
 | Instruments, level and mix | `render.py`, fixed |
+| The reply: seed, layout, what is missing, the note list, the audio | `take.py finish` writes it from the files; the agent sends it |
 | Whether the melody is any good | you |
 
-The agent revises at most five times, on what the check could not find, and tells you what is still missing. It is told not to grade its own melody.
+The agent revises at most five times, on what the check could not find, and the reply says what is still missing. `checks.jsonl` beside each melody keeps every check with the hash of the file it read. It is told not to grade its own melody.
 
 ## What it keeps between sessions
 
@@ -61,11 +62,11 @@ OpenClaw gives the model a list of installed skills. For an agent that has the t
 | Name | Agents | Opened the skill |
 |---|---|---|
 | `topliner` | 2 | 0 |
-| `melody-writer` | 2 | 2 |
+| `melody-writer` | 4 | 3 |
 | `melody-book` | 1 | 1 |
-| `topliner`, with `$topliner` at the start of the message | 1 | 1 |
+| `topliner`, with `$topliner` at the start of the message | 2 | 2 |
 
-None of these agents called `skills_search`. A small test skill named `melody-book`, with other contents, was opened by four of four.
+Two of the four `melody-writer` requests did not ask for a file; the agent that passed the skill by was one of those two. None of these agents called `skills_search`. A small test skill named `melody-book`, with other contents, was opened by four of four.
 
 To choose the skill yourself, start the message with `$melody-book` or with `/skill melody-book` and write the request after it. OpenClaw documents the second form as always working (`tools/slash-commands.md`, "Skill commands").
 
@@ -77,6 +78,7 @@ python3 $B/book/book.py kinds
 python3 $B/book/book.py cards --kind rs200/verse
 python3 $B/book/book.py plan --kind rs200 --n 3 --seed 5
 python3 $B/book/book.py check melody.mid --plan rs200-n144 --key F --chords "Gm | Gm | Am | Am | Gm | Gm | Bb Am | Gm C" --bar1 4
+uv run --no-project --script $B/take.py draw --kind rs200
 uv run --no-project --script $B/render.py melody.mid melody.mp3 --chords "Gm | Gm | Am | Am | Gm | Gm | Bb Am | Gm C" --bar1 4
 ./check.sh        # every test
 ```
@@ -108,6 +110,7 @@ The plain side of the comparison below is the public counterpart of that column:
 ## What did not work, or did not separate
 
 - **A layout that named its song.** An early version printed each layout's title and artist. One melody written to such a layout met 54% of that song's notes in place and scale step. Melodies written at random to the same layout met 15% at the median and 38% at most, in 1,000 tries. The titles were taken out for that reason. Taking them out did not lower the match in general: over eight pairs of takes with the same layout, the match was lower without the title in four and higher in four. The 54%, the 1,000 tries and the eight pairs are from runs on private chord progressions; not reproducible from this repository.
+- **An instruction with the audio as a step of its own.** In the first version the agent had to check the file, then render it, then list what was missing. Four of the six fresh agents that opened it stopped after the check, with 3 to 5 items of the layout missing, no audio, and no word about either. The two whose message began with `$topliner` did every step. Three of the six picked the day's date as the seed and wrote to the same layout. Now one command checks, renders and writes the reply, and another picks the seed.
 - **Straight runs up and down the scale.** Share of notes in runs of three or more neighbouring steps: 24%, 25% and 31% in the three corpora. For gpt-5.6-terra it was 28% without the book (35 melodies) and 29% with it (6). For Claude Fable 5.2 it was 33% without the book (6) and 43% with it (6). The book did not lower it. The agents' figures are from runs on private chord progressions; not reproducible from this repository. `comparison/table.py` prints the same measure for any round.
 - **A card without a gap.** "Same start, new ending" is as common in the agent's melodies (17%, from runs on private chord progressions; not reproducible from this repository) as in the songs (15% to 19%). It stays in the book so that the agent can see it needs no fixing.
 
@@ -135,6 +138,7 @@ Flute for the melody, electric piano for the chords, fingered bass: three instru
 | `skills/melody-book/SKILL.md` | what the agent is told |
 | `skills/melody-book/book/` | the book: `book.py`, 12 cards, 627 layouts, 17 kinds, and how they were measured |
 | `skills/melody-book/render.py`, `sounds/` | MIDI to audio |
+| `skills/melody-book/take.py` | the draw; and check, audio and reply in one command |
 | `skills/melody-book/verdicts.py` | keeps and shows what you said about earlier melodies |
 | `comparison/` | the table script and the takes |
 | `tests/`, `check.sh` | tests |

@@ -139,10 +139,10 @@ def lufs(x):
     if not len(p): return -70.0
     return float(L(p[L(p) > L(p.mean()) - 10].mean()))
 
-def main():
+def main(argv=None):
     A = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     A.add_argument('midi'); A.add_argument('out'); A.add_argument('--chords'); A.add_argument('--bar1', type=float, default=0)
-    a = A.parse_args()
+    a = A.parse_args(argv)
     notes, tempo, given = read(a.midi); at = clock(tempo)
     chords, beats = backing(a.chords) if a.chords else ([], 0)
     first = min([notes[0][0]] + ([a.bar1] if chords else []))
