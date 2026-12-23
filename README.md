@@ -2,7 +2,7 @@
 
 An OpenClaw skill that gives an agent a reference book for writing melodies. You send chords, a key and a tempo. The agent reads what 8-bar sung sections of 561 known songs do, draws three layouts taken from those songs, writes a melody to one of them as a MIDI file, has a script check the file, and answers with audio you can play.
 
-A layout says where the lines of a sung section start and stop, which bars come back, where the highest note falls and how it is reached. It also says, line by line, how often the melody stays on one pitch, and for the whole section how many notes fall between two beats and how many belong to the most used pitch, how many changes of pitch go one scale step or a fourth and more, and how the notes outside the chord are left. It names no pitch and no song.
+A layout says where the lines of a sung section start and stop, which bars come back, where the highest note falls and how it is reached. It also says, line by line, how often the melody stays on one pitch, and for the whole section how many notes fall between two beats and how many belong to the most used pitch, how many changes of pitch go one scale step or a fourth and more, and how the notes outside the chord are left. That last figure is for comparison: a melody can finish without meeting it. It names no pitch and no song.
 
 ```text
 rs200-n144

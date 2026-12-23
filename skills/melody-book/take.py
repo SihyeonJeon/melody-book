@@ -19,12 +19,15 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.dont_write_bytecode = Tru
 import book, songs, verdicts
 LINES = ' A new line starts where a note comes 1.5 beats or more after the start of the note before it, and at least twice as long after it as is usual around there; a line ends where its last note starts.'
 CHOOSE = '''Choose by these words. Hold each of the three layouts against them before you write a note. `take.py finish` demands every line, return and highest note of the layout you choose, so a layout that asks for what the user did not want is the wrong one. When all three ask for it, draw again without --seed. Then write the notes by these words too, and give `take.py finish` --heard "…": which of the words you followed, and what you chose or wrote because of them. The user reads that line in your reply.'''
+SHOWN = 'notes outside the chord that move to another pitch go one scale step'     # this figure of a layout is compared and printed, and never counts as an item
 CHECKS = 6            # versions of one melody: the first and five revisions
 
 def draw(kind, seed, workspace):
     path = verdicts.place(workspace)
     said = verdicts.read(path); print('What the user said about earlier melodies:' + (f' {len(said)} remark' + 's' * (len(said) > 1) + ', printed below the layouts' if said else '\nno verdicts yet'))
-    seed = random.SystemRandom().randrange(1, 10 ** 6) if seed is None else seed; print(f'\nKind {kind}, seed {seed}. Choose one of these three layouts.'); book.plan(kind, 3, seed, None)
+    seed = random.SystemRandom().randrange(1, 10 ** 6) if seed is None else seed; print(f'\nKind {kind}, seed {seed}. Choose one of these three layouts.'); out = io.StringIO()
+    with contextlib.redirect_stdout(out): book.plan(kind, 3, seed, None)
+    print(out.getvalue().replace(SHOWN, SHOWN + '; for comparison, never counted as missing'), end='')
     if said: print('\nWhat the user said about earlier melodies, oldest first:'); verdicts.show(path); print(CHOOSE)
 
 def items(path, plan, key, chords, bar1):
@@ -37,6 +40,7 @@ def items(path, plan, key, chords, bar1):
         if m: line = m[1]; good += [(f'{line} {m[2]}', m[3] == 'found'), (f'{line} {m[4]}'.replace('ends at', 'has its last note start at'), m[5] == 'found')]
         elif m := re.match(r'  lines: (\d+) in the plan, (\d+) in the melody', r): extra += f' The layout has {m[1]} line' + 's' * (m[1] != '1') + f', the melody {m[2]}.' if m[1] != m[2] else ''
         elif r.startswith('  returns the plan does not have: '): extra += f" Bars that come back although the layout has none there: {r.split(': ', 1)[1]}."
+        elif m := re.match(rf'  (.* {SHOWN}) \(.*the melody has (\d+ of \d+)\): (found|not found)$', r): extra += f' For comparison, not counted: in the layout {m[1]}; in the melody {m[2]}.'
         elif m := re.match(r'(\s+)(.*): (found|not found)$', r): good.append(((line + ' ' if len(m[1]) > 2 else '') + m[2], m[3] == 'found'))
     return good, extra
 

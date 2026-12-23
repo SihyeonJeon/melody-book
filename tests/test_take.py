@@ -67,6 +67,17 @@ class Take(unittest.TestCase):
             put(FOLLOWS); t = go(); self.assertIn('Check 2 of 6. ', t); self.assertIn('\nFINISHED.', t); self.assertNotIn('Not found', t); self.assertEqual(len(re.findall(r'^\| \d', t, re.M)), len(FOLLOWS)); self.assertIn('| 0 | 4 | G4 | 1 |', t)
             end = t.strip().split('\n')[-4:]; self.assertTrue(end[0].startswith(f'Kind rs200, seed 5, layout {PLAN}: ')); self.assertTrue(end[1].startswith('Copy check: ')); self.assertEqual(end[2:], [f'MEDIA:{os.path.abspath(d)}/melody.{x}' for x in ('mid', 'mp3')]); self.assertGreater(os.path.getsize(d + '/melody.mp3'), 100000)
             self.assertEqual([len(json.loads(l)['missing']) > 0 for l in open(d + '/checks.jsonl')], [True, False])
+    def test_the_figure_on_notes_outside_the_chord_is_compared_and_never_missing(self):
+        # sequence P15 of the comparison, written by gpt-5.6-terra with book-d: all 7 such notes go one step, the layout has about 7 in 10
+        n = [(1, 0.5, 71), (1.5, 0.5, 73), (2.5, 0.5, 71), (3.5, 0.5, 68), (4, 0.5, 68), (4.5, 0.5, 70), (5, 0.5, 68), (5.5, 0.5, 70), (6, 0.75, 68), (9, 0.5, 73), (9.5, 0.5, 73), (10.5, 0.5, 70), (11.5, 0.5, 70), (12, 0.5, 73),
+             (13, 0.75, 73), (15.5, 0.5, 70), (16, 0.5, 68), (16.5, 0.5, 75), (17, 0.5, 75), (17.5, 0.5, 75), (18, 0.75, 68), (19.5, 0.5, 71), (20, 0.5, 68), (20.5, 0.5, 70), (21, 0.5, 68), (21.5, 0.5, 68), (22, 0.75, 68), (23.5, 0.5, 73),
+             (24, 0.5, 68), (24.5, 0.5, 68), (25, 0.5, 70), (25.5, 0.5, 71), (26, 0.5, 70), (27, 0.5, 75), (28, 1, 73)]
+        out = 'notes outside the chord that move to another pitch go one scale step'
+        with tempfile.TemporaryDirectory() as d:
+            t = run('draw', '--kind', 'pop909/middle', '--seed', '15', '--workspace', d)[1]; self.assertIn('pop909-n216\n', t); self.assertEqual(len(re.findall(out, t)), len(re.findall(out + '; for comparison, never counted as missing\n', t))); self.assertIn(f'  about 7 in 10 {out}; for', t)
+            f = d + '/melody.mid'; midi.write(f, [(s + 4, l, p) for s, l, p in n]); go = lambda: run('finish', f, '--kind', 'pop909/middle', '--seed', '15', '--plan', 'pop909-n216', '--key', 'G#m', '--chords', 'G#m | C#m | F# | B D# | G#m | C#m | F# | B G#', '--workspace', d)[1]; t = go(); told = f'26 of 26 items of the layout found. For comparison, not counted: in the layout about 7 in 10 {out}; in the melody 7 of 7.'
+            self.assertIn('Check 1 of 6. ' + told, t); self.assertIn('\nFINISHED.', t); self.assertNotIn('Not found', t); self.assertIn(told, t.strip().split('\n')[-4])
+            midi.write(f, [(s + 4, l, p) for s, l, p in n if s < 28]); os.remove(d + '/checks.jsonl'); t = go(); self.assertRegex(t, r'Not found: [^\n]*For comparison, not counted: '); self.assertIn('\nNOT FINISHED.', t); self.assertNotIn(out, t.split('Not found: ')[1].split(' For comparison')[0])
     def test_after_six_versions_it_finishes_and_names_what_is_missing(self):
         with tempfile.TemporaryDirectory() as d:
             for k in range(6): midi.write(d + '/melody.mid', [(s + 4, l, p + k) for s, l, p in SCALE]); t = run('finish', d + '/melody.mid', '--kind', 'rs200', '--seed', '5', '--plan', PLAN, '--key', KEY, '--chords', CHORDS)[1]; self.assertEqual('MEDIA:' in t, k == 5); self.assertNotIn('\nFINISHED', t)
