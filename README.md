@@ -1,4 +1,4 @@
-# Topliner
+# Melody book
 
 An OpenClaw skill that gives an agent a reference book for writing melodies. You send chords, a key and a tempo. The agent reads what 8-bar sung sections of 561 known songs do, draws three layouts taken from those songs, writes a melody to one of them as a MIDI file, has a script check the file, and answers with audio you can play.
 
@@ -31,7 +31,7 @@ The agent revises at most five times, on what the check could not find, and tell
 
 ## What it keeps between sessions
 
-When you say what you think of a melody, the agent adds a line to `topliner/verdicts.jsonl` in its workspace: the date, the take, the kind, seed and layout, and your words as you wrote them. It reads that file before the next melody. OpenClaw starts each session with what is saved on disk, and a reinstall overwrites the skill's own folder, so the file sits beside `skills/`. You can read it, edit it or delete it.
+When you say what you think of a melody, the agent adds a line to `melody-book/verdicts.jsonl` in its workspace: the date, the take, the kind, seed and layout, and your words as you wrote them. It reads that file before the next melody. OpenClaw starts each session with what is saved on disk, and a reinstall overwrites the skill's own folder, so the file sits beside `skills/`. You can read it, edit it or delete it.
 
 If your agent runs in an OpenClaw sandbox with `workspaceAccess` at `none`, the default there, the file is in the sandbox's workspace and not in the one on your machine. OpenClaw's sandbox settings also list pruning after 24 idle hours or 7 days. What happens to the file then is untested.
 
@@ -41,9 +41,9 @@ You need [OpenClaw](https://docs.openclaw.ai) with a model set up, `python3`, an
 
 ```bash
 git clone <PENDING: repository address>
-cd topliner
-openclaw skills install ./skills/topliner
-openclaw skills info topliner
+cd melody-book
+openclaw skills install ./skills/melody-book
+openclaw skills info melody-book
 ```
 
 The last command should say `✓ Ready` with `✓ python3, ✓ uv`. If it says `✗ uv` although uv is installed, uv is in a folder the OpenClaw Gateway has no PATH entry for. This happens on Linux with uv's own installer, which uses `~/.local/bin`; a link in `/usr/local/bin` solves it. The first run downloads mido, numpy and soundfile from PyPI.
@@ -56,14 +56,23 @@ The book covers 8-bar sections in 4/4.
 
 ### If the agent answers without the skill
 
-OpenClaw gives the model a list of installed skills. When the agent has the tool `skills_read`, that list holds names only, and the model reaches descriptions and instructions through `skills_search` (OpenClaw's documentation: `concepts/system-prompt.md`, "Skills", and `tools/skills.md`). A request that does not name the skill can therefore pass it by. In our trials with `openai/gpt-5.6-terra` in OpenClaw 2026.12.18, two fresh agents were asked for a melody with this skill installed as `topliner`, and neither opened it. A test skill named `melody-book` was opened by four of four. <!-- PENDING: final name and its count -->
+OpenClaw gives the model a list of installed skills. For an agent that has the tool `skills_read`, that list holds names only; the model reaches descriptions and instructions through `skills_search` (OpenClaw's documentation: `concepts/system-prompt.md`, "Skills", and `tools/skills.md`). The name therefore decides a lot. We installed this folder under three names in OpenClaw 2026.12.18 with `openai/gpt-5.6-terra` and sent a fresh agent one plain request for a melody each time:
 
-To choose the skill yourself, start the message with `/skill topliner` and write the request after it. OpenClaw documents that form as always working (`tools/slash-commands.md`, "Skill commands").
+| Name | Agents | Opened the skill |
+|---|---|---|
+| `topliner` | 2 | 0 |
+| `melody-writer` | 2 | 2 |
+| `melody-book` | 1 | 1 |
+| `topliner`, with `$topliner` at the start of the message | 1 | 1 |
+
+None of these agents called `skills_search`. A small test skill named `melody-book`, with other contents, was opened by four of four.
+
+To choose the skill yourself, start the message with `$melody-book` or with `/skill melody-book` and write the request after it. OpenClaw documents the second form as always working (`tools/slash-commands.md`, "Skill commands").
 
 ## Try the parts without an agent
 
 ```bash
-B=skills/topliner
+B=skills/melody-book
 python3 $B/book/book.py kinds
 python3 $B/book/book.py cards --kind rs200/verse
 python3 $B/book/book.py plan --kind rs200 --n 3 --seed 5
@@ -123,10 +132,10 @@ Flute for the melody, electric piano for the chords, fingered bass: three instru
 
 | | |
 |---|---|
-| `skills/topliner/SKILL.md` | what the agent is told |
-| `skills/topliner/book/` | the book: `book.py`, 12 cards, 627 layouts, 17 kinds, and how they were measured |
-| `skills/topliner/render.py`, `sounds/` | MIDI to audio |
-| `skills/topliner/verdicts.py` | keeps and shows what you said about earlier melodies |
+| `skills/melody-book/SKILL.md` | what the agent is told |
+| `skills/melody-book/book/` | the book: `book.py`, 12 cards, 627 layouts, 17 kinds, and how they were measured |
+| `skills/melody-book/render.py`, `sounds/` | MIDI to audio |
+| `skills/melody-book/verdicts.py` | keeps and shows what you said about earlier melodies |
 | `comparison/` | the table script and the takes |
 | `tests/`, `check.sh` | tests |
 

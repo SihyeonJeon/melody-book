@@ -4,7 +4,7 @@
   verdicts.py show                                                       every verdict so far, oldest first
   verdicts.py add --take FOLDER --kind KIND --seed N --plan ID --words "what the listener said, word for word"
 
-The file is topliner/verdicts.jsonl under the folder given with --workspace, or under the folder that holds skills/."""
+The file is melody-book/verdicts.jsonl under the folder given with --workspace, or under the folder that holds skills/."""
 import argparse, datetime, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 def main():
@@ -13,7 +13,7 @@ def main():
     for k in ('take', 'kind', 'seed', 'plan', 'words', 'workspace'): A.add_argument('--' + k)
     a = A.parse_args(); up = os.path.dirname(HERE)
     if not a.workspace and os.path.basename(up) != 'skills': sys.exit('give the workspace folder with --workspace')
-    path = os.path.join(a.workspace or os.path.dirname(up), 'topliner', 'verdicts.jsonl')
+    path = os.path.join(a.workspace or os.path.dirname(up), 'melody-book', 'verdicts.jsonl')
     if a.do == 'add':
         if not (a.take and a.words and a.words.strip()): sys.exit('add needs --take and --words')
         os.makedirs(os.path.dirname(path), exist_ok=True)

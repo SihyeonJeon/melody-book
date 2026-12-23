@@ -1,7 +1,7 @@
 """The renderer: every pitch, the length, the loudness, the chord names. Needs mido, numpy and soundfile (the `check` script brings them)."""
 import os, sys, tempfile, unittest, subprocess
 sys.dont_write_bytecode = True
-HERE = os.path.dirname(os.path.abspath(__file__)); SKILL = os.path.dirname(HERE) + '/skills/topliner'; sys.path[:0] = [HERE, SKILL]
+HERE = os.path.dirname(os.path.abspath(__file__)); SKILL = os.path.dirname(HERE) + '/skills/melody-book'; sys.path[:0] = [HERE, SKILL]
 import midi, numpy as np, soundfile as sf, render
 from test_book import CHORDS, FOLLOWS
 class Sounds(unittest.TestCase):

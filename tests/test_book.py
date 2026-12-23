@@ -1,7 +1,7 @@
 """The book: draws, the check, and what the files may hold. Standard library only."""
 import hashlib, json, os, re, subprocess, sys, tempfile, unittest
 sys.dont_write_bytecode = True
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); SKILL = ROOT + '/skills/topliner'; BOOK = SKILL + '/book'
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); SKILL = ROOT + '/skills/melody-book'; BOOK = SKILL + '/book'
 sys.path.insert(0, HERE); import midi
 CHORDS, KEY, PLAN = 'Gm | Gm | Am | Am | Gm | Gm | Bb Am | Gm C', 'F', 'rs200-n144'
 # written to layout rs200-n144: (start beat from bar 1, length, pitch)
@@ -41,11 +41,11 @@ class Files(unittest.TestCase):
     def test_a_layout_has_places_and_nothing_else(self):
         for p in json.load(open(BOOK + '/plans.json'))['plans']:
             self.assertEqual(set(p), {'id', 'kinds', 'section', 'list', 'lines', 'returns', 'top', 'last_bar', 'credit'}); self.assertRegex(p['id'], r'^(rs200|pop909|cantopop)-n\d{3}$'); self.assertEqual(set(p['top']), {'at', 'reached', 'times'})
-    @unittest.skipUnless(os.environ.get('TOPLINER_NAMES'), 'needs TOPLINER_NAMES, a private list of the songs kept outside this repository')
+    @unittest.skipUnless(os.environ.get('SONG_NAMES'), 'needs SONG_NAMES, a private list of the songs kept outside this repository')
     def test_no_file_names_a_song(self):
-        """TOPLINER_NAMES: JSON files with title and artist, separated by colons. One-word names count when a data value is exactly that word."""
+        """SONG_NAMES: JSON files with title and artist, separated by colons. One-word names count when a data value is exactly that word."""
         names = set()
-        for f in os.environ['TOPLINER_NAMES'].split(':'):
+        for f in os.environ['SONG_NAMES'].split(':'):
             for n in json.load(open(f)):
                 names.add(n['title']); names.update(re.split(r'[/,&]| and | feat', n['artist'] or ''))
         names = {n.strip() for n in names if n and len(n.strip()) >= (2 if re.search(r'[^\x00-\x7f]', n) else 3)}; self.assertGreater(len(names), 100)

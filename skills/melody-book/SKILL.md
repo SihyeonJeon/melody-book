@@ -1,5 +1,5 @@
 ---
-name: topliner
+name: melody-book
 description: Write a melody, topline or vocal tune over chords and answer with the audio, or do another take, using layouts of 561 known songs and a file checker.
 version: 0.1.0
 metadata:
@@ -22,7 +22,7 @@ metadata:
   }
 ---
 
-# Topliner
+# Melody book
 
 This skill holds a book: counts from 8-bar sung sections of 561 known songs, the layout of each of those sections, and the same counts for 35 melodies an agent wrote from chords, tempo and key alone. `python3 {baseDir}/book/book.py kinds` lists what is in it. The book covers sections of 8 bars of 4/4; write a longer melody one such section at a time.
 

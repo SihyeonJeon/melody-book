@@ -1,6 +1,6 @@
 # Credits and terms
 
-## Data in `skills/topliner/book/`
+## Data in `skills/melody-book/book/`
 
 `cards.json`, `plans.json` and `kinds.json` hold counts and layouts measured from the corpora below. They are offered under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Give the credits below when you pass them on. The songs belong to their owners, and this repository holds no notes, words, titles or recordings of them.
 
@@ -14,9 +14,9 @@
 - Copyright (c) 2020 Shuqi Dai
 - Copyright (c) 2025 AndyWeasley2004
 
-## Sounds in `skills/topliner/sounds/`
+## Sounds in `skills/melody-book/sounds/`
 
-Three instruments cut from Fluid (R3) General MIDI SoundFont, copyright (c) 2000-2002, 2008 Frank Wen, MIT licence. The full notice with its contributors is in `skills/topliner/sounds/LICENSE`.
+Three instruments cut from Fluid (R3) General MIDI SoundFont, copyright (c) 2000-2002, 2008 Frank Wen, MIT licence. The full notice with its contributors is in `skills/melody-book/sounds/LICENSE`.
 
 ## Packages fetched when the skill runs
 

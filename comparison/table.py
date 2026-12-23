@@ -13,7 +13,7 @@ import argparse, collections, contextlib, csv, importlib.util, io, json, os, re,
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NONE = 'does not arise'    # book.py's words for a card whose question has no answer in this take
-SKILL_BOOK = os.path.join(os.path.dirname(HERE), 'skills', 'topliner', 'book')
+SKILL_BOOK = os.path.join(os.path.dirname(HERE), 'skills', 'melody-book', 'book')
 
 def load_book(folder):
     spec = importlib.util.spec_from_file_location('book', os.path.join(folder, 'book.py'))
