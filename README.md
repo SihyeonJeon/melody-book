@@ -2,7 +2,7 @@
 
 An OpenClaw skill that gives an agent a reference book for writing melodies. You send chords, a key and a tempo. The agent reads what 8-bar sung sections of 561 known songs do, draws three layouts taken from those songs, writes a melody to one of them as a MIDI file, has a script check the file, and answers with audio you can play.
 
-A layout says where the lines of a sung section start and stop, which bars come back, where the highest note falls and how it is reached. It has no pitches and names no song.
+A layout says where the lines of a sung section start and stop, which bars come back, where the highest note falls and how it is reached. For the whole section it also says how many moves from note to note in ten are part of a run of three or more the same way, and how many changes of pitch in ten turn back. It has no pitches and names no song.
 
 ```text
 rs200-n144
@@ -15,6 +15,8 @@ rs200-n144
   bar 5 brings back bar 3: places and pitches
   highest note: first at bar 2 beat 1, reached by a smaller move up, sung 4 times
   last bar: no note
+  at most 1 in 20 moves from note to note are part of a run of three or more moves the same way, all up or all down; a repeated pitch or a turn ends a run
+  about 4 in 10 changes of pitch turn back, up after down or down after up, repeated pitches skipped
 ```
 
 ## Who judges what
@@ -82,7 +84,7 @@ This repository holds no notes, so the check needs the three public corpora. Thi
 uv run --no-project --script skills/melody-book/songs.py get
 ```
 
-From then on `take.py finish` runs the check. Over the limit it makes no audio, names the bars that hold the shared notes, and the agent writes them anew. The limit for a layout is 30%, or the match that 99 in 100 random melodies written to that layout stayed at, whichever is higher, and never more than 50%. `limits.json` has the figure for each layout, from 1,000 random melodies each. For 15 of the 627 layouts it is above 50%, because the song's section has few notes; there a melody written by chance is refused more often than one time in 100.
+From then on `take.py finish` runs the check. Over the limit it makes no audio, names the bars that hold the shared notes, and the agent writes them anew. The limit for a layout is 30%, or the match that 99 in 100 random melodies written to that layout stayed at, whichever is higher, and never more than 50%. `limits.json` has the figure for each layout, from 1,000 random melodies each. For 8 of the 627 layouts it is above 50%, because the song's section has few notes; there a melody written by chance is refused more often than one time in 100.
 
 Without the songs, the reply says that the check was not run. With them, a pass is no proof that nothing was borrowed: the check knows one song per layout, and looks at places and scale steps only. An agent in an OpenClaw sandbox cannot reach the folder unless you mount it; `MELODY_BOOK_SONGS` names another place.
 
@@ -160,7 +162,7 @@ Flute for the melody, electric piano for the chords, fingered bass: three instru
 | | |
 |---|---|
 | `skills/melody-book/SKILL.md` | what the agent is told |
-| `skills/melody-book/book/` | the book: `book.py`, 12 cards, 627 layouts, 17 kinds, and how they were measured |
+| `skills/melody-book/book/` | the book: `book.py`, 12 cards, 627 layouts, 17 kinds, how they were measured, and how much of its song a layout gives away |
 | `skills/melody-book/render.py`, `sounds/` | MIDI to audio |
 | `skills/melody-book/take.py` | the draw; and check, audio and the reply's closing lines in one command |
 | `skills/melody-book/verdicts.py` | keeps and shows what you said about earlier melodies |

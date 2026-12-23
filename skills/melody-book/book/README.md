@@ -36,6 +36,36 @@ Test: for 90 plans, 60 melodies each were written at random so that they agree w
 
 An earlier version also gave the number of notes in each bar. It met 90% of the places, so the counts were taken out.
 
+## Two figures about direction
+
+New in this version. For the whole section a plan says how many moves from note to note in ten are part of a run of three or more moves the same way, and how many changes of pitch in ten turn back. A repeated pitch counts as a move and ends a run, while a run goes on over a line break. A figure is left out where the section has too few moves to count (under 8): the first in 1 of the 627 layouts, the second in 6.
+
+They were added after thirty melodies had been written with the earlier layouts, to thirty chord sequences. On average 42% of their moves were part of such a run, against 20% in the songs of the same kinds, and 48% of their changes of pitch turned back, against 56%. They stayed on the same pitch in 7% of their moves, the songs in 24%. A plan leaves repeats unprinted: a melody that turns as often as the songs do and never repeats a pitch would still have about 41% of its moves in runs, if each move were drawn alike, and with the songs' share of repeats it would have 20%.
+
+`check` prints what the melody has. An item is found when it is within 1 in 10 or within one note.
+
+## How much of its song a plan gives away
+
+Melodies were written at random to agree with a plan, 100 or 200 for each of 40 plans per row, and compared with the plan's own song. The match is the share of the song's notes met in place (half-beat grid) and scale step, after the best single shift. "With chords" means that the pitches were weighed by the chords the way the songs weigh them; "without" ignores the chords.
+
+| Kind | Plan | Median | 95th percentile | 99th percentile | Melodies over 30% |
+|---|---|---|---|---|---|
+| `rs200/chorus` | places, without | 18% | 32% | 50% | 7.5% |
+| `rs200/chorus` | places, with chords | 18% | 32% | 50% | 7.1% |
+| `rs200/chorus` | places and direction, without | 19% | 34% | 50% | 8.7% |
+| `rs200/chorus` | places and direction, with chords | 19% | 35% | 50% | 8.7% |
+| `pop909/fast` | places, without | 16% | 27% | 35% | 2.0% |
+| `pop909/fast` | places, with chords | 16% | 27% | 35% | 2.2% |
+| `pop909/fast` | places and direction, without | 16% | 27% | 35% | 2.4% |
+| `pop909/fast` | places and direction, with chords | 16% | 27% | 33% | 1.8% |
+| `cantopop` | places, without | 15% | 25% | 31% | 1.1% |
+| `cantopop` | places, with chords | 15% | 26% | 32% | 1.5% |
+| `cantopop` | places and direction, without | 15% | 25% | 32% | 1.3% |
+| `cantopop` | places and direction, with chords | 15% | 25% | 32% | 1.6% |
+
+- 97% of the random melodies have the first figure within the limits of `check`, and 94% the second.
+- The match depends on the number of notes in the song, so each layout has a limit of its own.
+
 ## Credits
 
 - Rolling Stone corpus v2.1, Trevor de Clercq and David Temperley, CC BY 4.0, https://rockcorpus.midside.com/
