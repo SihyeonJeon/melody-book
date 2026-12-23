@@ -45,5 +45,5 @@ class Take(unittest.TestCase):
     def test_after_six_versions_it_finishes_and_names_what_is_missing(self):
         with tempfile.TemporaryDirectory() as d:
             for k in range(6): midi.write(d + '/melody.mid', [(s + 4, l, p + k) for s, l, p in SCALE]); t = run('finish', d + '/melody.mid', '--kind', 'rs200', '--seed', '5', '--plan', PLAN, '--key', KEY, '--chords', CHORDS)[1]; self.assertEqual('MEDIA:' in t, k == 5); self.assertNotIn('\nFINISHED', t)
-        self.assertRegex(t, r'\nNO CHECKS LEFT, \d+ OF 13 ITEMS STILL MISSING\.'); self.assertIn('Not found: ', t.strip().split('\n')[-4])
+        self.assertRegex(t, r'\nNO CHECKS LEFT, \d+ OF 15 ITEMS STILL MISSING\.'); self.assertIn('Not found: ', t.strip().split('\n')[-4])
 if __name__ == '__main__': unittest.main()
