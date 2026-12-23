@@ -157,4 +157,4 @@ The video shows one run of the shipped version, typed as `$melody-book Write a m
 
 `python3 comparison/film.py` prints these and the other counts, and the rule's verdict on both runs, from the files.
 
-**Limits.** The rule was written after `w1` had been seen, described by a model and counted, and its three counts are the ones those remarks point to. The band comes from 30 runs whose requests named a kind of song and a seed; the video's request names neither. Of the ten runs of that sort in `comparison/last`, 7 lie inside the band on all three counts. Inside the band says that a run is not an outlier among the 30 on these counts. It says nothing on whether the melody is good.
+**Limits.** The rule was written after `w1` had been seen, described by a model and counted, and its three counts are the ones those remarks point to. The band comes from 30 runs whose requests named a kind of song and a seed; the video's request names neither. Of the ten runs of that sort in `comparison/last`, 7 lie inside the band on all three counts. Inside the band says that a run is no outlier among the 30 on these counts. It says nothing on whether the melody is good.
