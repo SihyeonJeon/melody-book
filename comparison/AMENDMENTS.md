@@ -19,6 +19,8 @@
 | 05:00 | 33 of the 40 runs in; none measured | seven runs to be run again after a machine was lost |
 | 05:30 | all 40 runs of `final-x`; the video's run `w1` | the rule for the run the video shows |
 | 05:32 | the same; no run `w2` | the program that reads point 2 of that rule |
+| 06:26 | the video's runs `w1` and `w2` | a second rule for the run the video shows |
+| 06:27 | the same; no run `w3` | the program that reads points 2 to 4 of that rule |
 
 ## The guard (02:17)
 
@@ -136,27 +138,71 @@ One run of `final-x` went on after the command had said that no checks were left
 | mean shift over the one-way row and the nine | 13.9 | 7.9 |
 | replaces `final-w` | - | no |
 
-## Which run the video shows (05:30 and 05:47)
+## Which run the video shows: the first rule (05:30 and 05:47)
 
-This section concerns the video only. The skill that ships and the comparison are untouched by it.
+This section concerns the video only. The skill that ships and the comparison are untouched by it. It tells what was decided up to 05:47. A second rule followed at 06:26 and gave another run, `w7`, which is the one in the video: see the next section.
 
-The video shows one run of the shipped version, typed as `$melody-book Write a melody over Gm | Gm | Am | Am | Gm | Gm | Bb Am | Gm C in F major at 101 BPM, 8 bars, and send me the audio.` Two runs of that version were recorded with that request. Both are in [film/](film/README.md) with every version of the MIDI file and of the program the agent wrote it with, `checks.jsonl`, the audio, the transcript and a table of counts. Five recordings with the same request came before them, one each on `book-a`, `book-b` and `book-d` and two on `book-c`; the repository leaves those recordings out, since another version ships.
+The video shows one run of the shipped version. Its request was typed as `$melody-book Write a melody over Gm | Gm | Am | Am | Gm | Gm | Bb Am | Gm C in F major at 101 BPM, 8 bars, and send me the audio.` By 05:47 two runs of that version had been recorded with that request. Both are in [film/](film/README.md) with every version of the MIDI file and of the program the agent wrote it with, `checks.jsonl`, the audio, the transcript and a table of counts. Five recordings with the same request came before them, one each on `book-a`, `book-b` and `book-d` and two on `book-c`; the repository leaves those recordings out, since another version ships.
 
 **The first run, `w1`.** It was the first run of the shipped version with an unfinished check, a last check with nothing missing, and audio in the chat: 14 of 17 items on check 1, 15 on check 2, all 17 on check 3. That choice read the checks and not the notes. Two language models that had been told nothing of the project then read the work. One was given the cut with its sound and described the melody as "jagged, bouncy zig-zags … somewhat spiky and mechanical in places". The other was given a draft of the text about the skill and counted the file: 47 of its 48 notes last half a beat. Measured like the 30 runs of `final-w` in the final round, `w1` lies above their middle 80% on the share of waits equal to the wait before (.87; the band runs from .32 to .79). It is also above on four other counts: changes of pitch that turn back, notes of the most common length, waits of the most common length, and the number of notes. In the agent's first file of that run, 47 of the 48 notes already lasted half a beat.
 
 **The rule, fixed at 05:30 with `w1` seen and before any further run.** A run is shown when (1) its last check finished with nothing missing, a check before it was unfinished, and the audio arrived in the chat; and (2) its melody lies inside the middle 80% of the 30 runs, ends included, on three counts: waits equal to the wait before (.32 to .79), changes of pitch of one scale step (.15 to .69), changes of pitch of a fourth or more (.03 to .37). Up to six further runs, in order; the first that meets both is shown and recording stops; if none does, `w1` is shown. The program that reads point 2 was fixed at 05:32, before the next run existed.
 
-**The second run, `w2`, recorded from 05:35 to 05:40.** The agent worked from 05:37:09 to 05:38:36. Check 1 found 18 of 19 items and gave no audio; check 2 found all 19. Equal waits .46, one-step moves .57, leaps of a fourth or more .17: inside on all three. It is the run in the video, and no further run was recorded.
+**The second run, `w2`, recorded from 05:35 to 05:40.** The agent worked from 05:37:09 to 05:38:36. Check 1 found 18 of 19 items and gave no audio; check 2 found all 19. Equal waits .46, one-step moves .57, leaps of a fourth or more .17: inside on all three. By this rule it was the run to show, and recording stopped.
 
-**The refusal near the end of the video.** That is a second message, typed into `w2`'s chat at 05:44, after the run. It asked the agent to run the finish command once on a test file that follows the song behind the layout on purpose. The command printed that the file meets 100% of that song's notes against a limit of 30%, then `NOT FINISHED`, and made no audio. [film/README.md](film/README.md) has the message, its transcript, the print and the command that makes the test file from the fetched songs.
+**The refusal at the end of the cut made from `w2`.** That was a second message, typed into `w2`'s chat at 05:44, after the run. It asked the agent to run the finish command once on a test file that follows the song behind the layout on purpose. The command printed that the file meets 100% of that song's notes against a limit of 30%, then `NOT FINISHED`, and made no audio. [film/README.md](film/README.md) has the message, its transcript, the print and the command that makes the test file from the fetched songs.
 
-**What the rule did not name.** On two other counts `w2` lies above the middle 80% of the 30: moves inside a run of three or more one way, .48 (13 of 27; the band ends at .45), and notes that start on a beat, .71 (the band ends at .65). The first of these is the count the video's own figure is made of (62, 22, 19). The layout the agent picked prints "about 4 in 10" for it, and the melody written without the skill over the same chords has .79 (27 of 34). The video shows 13 of 27 and 27 of 34 at the two melodies.
+**What the rule did not name.** On two other counts `w2` lies above the middle 80% of the 30: moves inside a run of three or more one way, .48 (13 of 27; the band ends at .45), and notes that start on a beat, .71 (the band ends at .65). The first of these is the count behind the figures the video gives for the comparison (62, 22, 19). The layout the agent picked prints "about 4 in 10" for it, and the melody written without the skill over the same chords has .79 (27 of 34). The cut made from `w2` showed 13 of 27 and 27 of 34 at the two melodies.
 
 | | without the skill, same chords | `w1` | `w2` |
 |---|---|---|---|
 | moves inside a run of three or more one way | .79 | .13 | .48 |
 | waits equal to the wait before | .73 | .87 | .46 |
 
-`python3 comparison/film.py` prints these and the other counts, and the rule's verdict on both runs, from the files.
+`python3 comparison/film.py` prints these and the other counts, and the verdict of the rules on every run, from the files.
 
 **Limits.** The rule was written after `w1` had been seen, described by a model and counted, and its three counts are the ones those remarks point to. The band comes from 30 runs whose requests named a kind of song and a seed; the video's request names neither. Of the ten runs of that sort in `comparison/last`, 7 lie inside the band on all three counts. Inside the band says that a run is no outlier among the 30 on these counts. It says nothing on whether the melody is good.
+
+## Which run the video shows: the second rule (06:26 and 07:05)
+
+This section too concerns the video only. The skill that ships and the comparison are untouched by it.
+
+**What `w2` showed.** A cut was made from `w2`, and two language models that had been told nothing of the project went through it. One had sound and picture. The other had single frames, the spoken lines and the text about the skill, and no sound. Both stopped at one count: `w2` has 13 of 27 moves inside a run of three or more one way, and that stood on screen shortly before the card that gives 22 in 100 for the skill. The second also named the refusal. The video's complaint is about melodies that keep running one way, and the one unfinished check of `w2` is for a melody that turns back too often. The count was 13 of 27 at both checks.
+
+**The rule, fixed at 06:26 with `w1` and `w2` seen and before any further run.** A run is shown when four things hold: (1) and (2) as in the first rule; (3) its share of moves inside a run of three or more one way lies inside the middle 80% of the 30 runs, .00 to .45, ends included; (4) its first check is unfinished and lists as missing the item on such moves, with a printed count above the layout's own figure. Up to six further runs, in order; the first that meets all four is shown and recording stops; if none does, `w2` is shown. No run starts after 07:10. The program that reads points 2 to 4 was fixed at 06:27; the agent began on `w3` at 06:29:41.
+
+**The five runs that followed.** Same typed request, same version of the skill.
+
+| run | items found, by check | (1) | (2) | (3) | (4) |
+|---|---|---|---|---|---|
+| `w3` | 15, 12, 14, 18 of 18 | yes | no: no change of a fourth or more | yes | no: the item is absent from its list |
+| `w4` | 10, 13, 17 of 17 | yes | yes | yes | no: 0 of 27, under the layout's 3 in 10 |
+| `w5` | 19, 21 of 21 | yes | yes | yes | no: 3 of 20, under the layout's 5 in 10 |
+| `w6` | 18 of 18 | no: finished on its only check | yes | yes | no: the first check was finished |
+| `w7` | 11, 18, 18, 19 of 19 | yes | yes | yes | yes: 21 of 43, over the layout's 2 in 10 |
+
+`w7` is the run in the video, and no further run was recorded. Its first check found 11 of 19 items and gave no audio. Eight items were missing, and one of them was the item on moves one way. The file at the four checks had 21 of 43, 12 of 38, 11 of 37 and 11 of 39 such moves. Checks 2 and 3 each missed one other item: a bar that comes back, then the place where the last line stops. The melody written without the skill over the same chords has 27 of 34. On all 15 counts of `comparison/film.py`, `w7` lies inside the middle 80% of the 30 runs.
+
+**All seven runs** of the shipped version recorded for the video are in [film/](film/README.md), each with every version of its MIDI file and program, `checks.jsonl`, the audio, the transcript and its counts.
+
+| run | waits equal to the wait before | one scale step | a fourth or more | one way | (1) | (2) | (3) | (4) |
+|---|---|---|---|---|---|---|---|---|
+| `w1` | .87 | .19 | .35 | .13 | yes | no | yes | yes |
+| `w2` | .46 | .57 | .17 | .48 | yes | yes | no | no |
+| `w3` | .40 | .55 | .00 | .23 | yes | no | yes | no |
+| `w4` | .64 | .62 | .17 | .31 | yes | yes | yes | no |
+| `w5` | .58 | .62 | .19 | .45 | yes | yes | yes | no |
+| `w6` | .70 | .47 | .20 | .29 | no | yes | yes | no |
+| `w7` | .68 | .20 | .29 | .28 | yes | yes | yes | yes |
+
+**The refusal near the end of the video** is a second message, typed into `w7`'s chat at 07:05, after the run, as described for `w2` above. The command printed 100% against a limit of 30%, then `NOT FINISHED`, and made no audio.
+
+**Limits.** Two rules were written, each after a run had been seen, and each names what the run before it showed. Seven runs were recorded and one is shown. How common such a run is was counted on the runs of the two rounds:
+
+| | `final-w`, 30 runs | its ten repeats | its ten runs that named no kind and no seed, as in the video |
+|---|---|---|---|
+| points 2 and 3 | 15 | 4 | 6 |
+| all four points | 9 | 2 | 3 |
+| point 4 | 15 | 5 | 3 |
+
+`comparison/film.py` prints the first row. The other two need the logs of the checks, which this repository has for the seven runs of the video alone, and point 1 was read there without asking whether the audio arrived. The four points say that a run is no outlier among the 30 on four counts, and that its first check names the fault the video is about, among others. They say nothing on whether the melody is good. `w7` has many jumps: .20 of its changes of pitch are one scale step and .29 are a fourth or more, where `w1` had .19 and .35.

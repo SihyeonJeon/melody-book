@@ -5,7 +5,7 @@
 # ///
 """Makes the test file of the refusal near the end of the video: a melody that is the song behind a layout, on purpose. It needs the songs (`songs.py get`); this repository holds none.
 
-  uv run --no-project --script comparison/film/make_copy.py pop909-n223 F 101 /tmp/copy-test/copy.mid
+  uv run --no-project --script comparison/film/make_copy.py pop909-n216 F 101 /tmp/copy-test/copy.mid
 
 It writes the 8-bar section behind the layout in the key and tempo given: the same places, the same scale steps, one free bar before bar 1. It prints the number of notes and nothing about them."""
 import os, statistics, sys

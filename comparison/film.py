@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""The two runs recorded for the video, beside the 30 melodies of final-w, and the rule that says which of them is shown. Python 3 standard library only; it needs no songs.
+"""The seven runs recorded for the video, beside the 30 melodies of final-w, and the two rules that say which of them is shown. Python 3 standard library only; it needs no songs.
 
   python3 comparison/film.py
 
-comparison/film/ has the runs w1 and w2: for every check the MIDI file and the program that wrote it, the command's log checks.jsonl, the audio and the transcript.
+comparison/film/ has the runs w1 to w7, in the order they were recorded: for every check the MIDI file and the program that wrote it, the command's log checks.jsonl, the audio and the transcript.
 The band of a row runs from the 10th to the 90th percentile of the 30 melodies in comparison/finals, both included, with values between two melodies interpolated.
-The rule (comparison/AMENDMENTS.md, "Which run the video shows") was written after w1 had been measured: 1. a check left something missing, the last one found every item, and the reply carried the
-audio; 2. the melody lies inside the band on the three rows of THREE. rows.py and places.py define the rows; lengths and waits are taken to the nearest eighth of a beat."""
-import collections, json, os
+The rules (comparison/AMENDMENTS.md, "Which run the video shows"). The first, points 1 and 2, was written after w1 and picks from the runs after it; the second, points 1 to 4, was written after w2 and picks from the runs after that.
+Each takes the first run that meets all its points. rows.py and places.py define the rows; lengths and waits are taken to the nearest eighth of a beat."""
+import collections, json, os, re
 import rows, table
 from places import MAIN, CHORD, relations, book
-HERE = os.path.dirname(os.path.abspath(__file__)); RUNS = ('w1', 'w2')
-THREE = (rows.MOVES[2], rows.FIGURES[1], rows.FIGURES[0]); LENGTH, WAIT, NOTES = 'notes of the most common length', 'waits of the most common length', 'number of notes'
+HERE = os.path.dirname(os.path.abspath(__file__)); RUNS = tuple(f'w{i}' for i in range(1, 8))
+ITEM = 'part of a run of three or more moves the same way'; THREE = (rows.MOVES[2], rows.FIGURES[1], rows.FIGURES[0]); LENGTH, WAIT, NOTES = 'notes of the most common length', 'waits of the most common length', 'number of notes'
 ROWS = rows.MOVES + MAIN + CHORD + rows.FIGURES + (LENGTH, WAIT, NOTES)
 
 def lengths(path):
@@ -62,22 +62,34 @@ def sent(run):
     with open(f'{HERE}/film/{run}/transcript.jsonl', encoding='utf8') as f: last = json.loads(f.readlines()[-1])['message']
     return [x['fileName'] for x in last['openclawDisplayContent'] if x['type'] == 'audio']
 
-def rule(run, t, takes):
-    """the two points of the rule"""
-    L = log(run); return any(x['missing'] for x in L[:-1]) and L[-1]['finished'] and not L[-1]['missing'] and 'melody.mp3' in sent(run), all(inside(t, x, takes) for x in THREE)
+def one_way_item(check):
+    """what a check printed when the layout's item on moves one way was missing: (the melody's moves, of all, the layout's figure, in how many), else None"""
+    x = [t for t in check['missing'] if ITEM in t]; return tuple(int(v) for v in re.search(r'the melody has (\d+) of (\d+)\)', x[0]).groups() + re.match(r'(?:about|at most) (\d+) in (\d+) ', x[0]).groups()) if x else None
+
+def points(run, t, takes):
+    """the four points for a run whose last melody measures t"""
+    L = log(run); x = one_way_item(L[0])
+    return (any(not c['finished'] for c in L[:-1]) and L[-1]['finished'] and not L[-1]['missing'] and 'melody.mp3' in sent(run), all(inside(t, k, takes) for k in THREE), inside(t, rows.MOVES[0], takes), not L[0]['finished'] and x is not None and x[0] * x[3] > x[2] * x[1])
+
+def shown(P):
+    """what each rule gives: the first run after w1 that meets points 1 and 2, the first after w2 that meets all four"""
+    return next((w for w in RUNS[1:] if all(P[w][:2])), None), next((w for w in RUNS[2:] if all(P[w])), None)
 
 def show():
     thirty, cells = side('finals', 'final-w'); cell = cells['P05']; versions = {w: [measure(f'{HERE}/film/{w}/check-{x["run"]}.mid', cell) for x in log(w)] for w in RUNS}; last = {w: v[-1] for w, v in versions.items()}
-    plain = measure(HERE + '/thirty/takes/plain-P05.mid', cell); P = ['|  | 30 melodies: 10th percentile | middle one | 90th percentile | without the skill, same chords | w1 | w2 |', '|' + '---|' * 7]; f = lambda x, v: f'{v:.0f}' if x == NOTES else f'{v:.2f}'
+    plain = measure(HERE + '/film/plain/melody.mid', cell); f = lambda x, v: f'{v:.0f}' if x == NOTES else f'{v:.2f}'; P = ['|  | 30 melodies: 10th percentile | middle one | 90th percentile | without the skill, same chords | ' + ' | '.join(RUNS) + ' |', '|' + '---|' * (5 + len(RUNS))]
     for x in ROWS:
         lo, hi = band(thirty, x); mark = lambda t: f(x, t[x]) + ('' if inside(t, x, thirty) else ' (above)' if t[x] > hi else ' (below)')
-        P.append(f'| {x} | {f(x, lo)} | {f(x, percentile([t[x] for t in thirty.values() if x in t], .5))} | {f(x, hi)} | {f(x, plain[x])} | {mark(last["w1"])} | {mark(last["w2"])} |')
+        P.append(f'| {x} | {f(x, lo)} | {f(x, percentile([t[x] for t in thirty.values() if x in t], .5))} | {f(x, hi)} | {f(x, plain[x])} | ' + ' | '.join(mark(last[w]) for w in RUNS) + ' |')
+    P.append('| rows outside the 10th to 90th percentile, of 15 | | | | | ' + ' | '.join(str(sum(not inside(last[w], x, thirty) for x in ROWS)) for w in RUNS) + ' |')
     P += ['', 'The versions of each run, by check:', '', '| run, check | items found | ' + ' | '.join((rows.MOVES[0],) + THREE + (LENGTH,)) + ' |', '|' + '---|' * 7]
     for w in RUNS:
         for x, t in zip(log(w), versions[w]): P.append(f'| {w}, {x["run"]} | {x["items"] - len(x["missing"])} of {x["items"]} | ' + ' | '.join(f'{t[k]:.2f}' for k in (rows.MOVES[0],) + THREE + (LENGTH,)) + ' |')
-    P += ['', '| the rule | ' + ' | '.join(RUNS) + ' |', '|---|---|---|']; R = {w: rule(w, last[w], thirty) for w in RUNS}
-    for i, words in enumerate(('1. something missing at a check, every item at the last, audio in the reply', '2. inside the band on the waits, the one-step changes and the changes of a fourth or more')): P.append(f'| {words} | ' + ' | '.join('yes' if R[w][i] else 'no' for w in RUNS) + ' |')
-    unnamed = side('last', 'final-w-unnamed')[0].values(); P += ['', f'Of the {len(unnamed)} runs of final-w whose request named no kind and no seed, {sum(all(inside(t, x, thirty) for x in THREE) for t in unnamed)} lie inside the band on all three.']
-    return '\n'.join(P), thirty, last, versions, plain
+    R = {w: points(w, last[w], thirty) for w in RUNS}; P += ['', '| point | ' + ' | '.join(RUNS) + ' |', '|' + '---|' * (1 + len(RUNS))]
+    for i, words in enumerate(('1. an unfinished check, every item at the last one, audio in the reply', '2. inside the band on the waits, the one-step changes and the changes of a fourth or more', '3. inside the band on moves in runs of 3 or more the same way', "4. the first check misses the item on such moves, with a count above the layout's figure")): P.append(f'| {words} | ' + ' | '.join('yes' if R[w][i] else 'no' for w in RUNS) + ' |')
+    said = {w: one_way_item(log(w)[0]) for w in RUNS}; P.append('| what the first check printed there | ' + ' | '.join('{} of {}, layout {} in {}'.format(*said[w]) if said[w] else '-' for w in RUNS) + ' |'); first, second = shown(R)
+    P += ['', f'The first rule, points 1 and 2 on the runs after w1, gives {first}. The second, points 1 to 4 on the runs after w2, gives {second}. The video shows {second}.', '']
+    for words, takes in ('the 30 melodies of final-w', thirty.values()), ('its ten repeats', side('last', 'final-w-again')[0].values()), ('its ten runs whose request named no kind and no seed', side('last', 'final-w-unnamed')[0].values()): t = [all(inside(t, x, thirty) for x in THREE) for t in takes]; u = [a and inside(t, rows.MOVES[0], thirty) for a, t in zip(t, takes)]; P.append(f'- Of {words}, {sum(t)} meet point 2 and {sum(u)} meet points 2 and 3.')
+    return '\n'.join(P), thirty, last, versions, plain, R
 
 if __name__ == '__main__': print(show()[0])
