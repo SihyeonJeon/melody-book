@@ -26,6 +26,7 @@ rs200-n144
 | Saying whether the file has the lines, returns and highest note of its layout | `book.py check`, which reads the MIDI file. No model is asked |
 | Instruments, level and mix | `render.py`, fixed |
 | The reply: seed, layout, what is missing, the note list, the audio | `take.py finish` writes it from the files; the agent sends it |
+| Whether the melody comes too near the song its layout was taken from | the copy check in `take.py finish`, once you have fetched the songs (below) |
 | Whether the melody is any good | you |
 
 The agent revises at most five times, on what the check could not find, and the reply says what is still missing. `checks.jsonl` beside each melody keeps every check with the hash of the file it read. It is told not to grade its own melody.
@@ -70,6 +71,20 @@ Two of the four `melody-writer` requests did not ask for a file; the agent that 
 
 To choose the skill yourself, start the message with `$melody-book` or with `/skill melody-book` and write the request after it. OpenClaw documents the second form as always working (`tools/slash-commands.md`, "Skill commands").
 
+## The copy check
+
+A layout comes from one song, so a melody written to it can end up near that song. The check measures how near. A note of the song counts as met when the melody has a note at the same half beat and on the same scale step, after the best single shift of all steps up or down; the match is the share of the song's notes that are met.
+
+This repository holds no notes, so the check needs the three public corpora. This command fetches them (17 MB) from their owners, at fixed versions with fixed hashes, and keeps them in `~/.local/share/melody-book`, outside the agent's workspace. In the cloned folder:
+
+```bash
+uv run --no-project --script skills/melody-book/songs.py get
+```
+
+From then on `take.py finish` runs the check. Over the limit it withholds the audio and the reply, names the bars that hold the shared notes, and the agent writes them anew. The limit for a layout is 30%, or the match that 99 in 100 random melodies written to that layout stayed at, whichever is higher, and never more than 50%. `limits.json` has the figure for each layout, from 1,000 random melodies each. For 15 of the 627 layouts it is above 50%, because the song's section has few notes; there a melody written by chance is refused more often than one time in 100.
+
+Without the songs, every reply says that the check was not run. With them, a pass is no proof that nothing was borrowed: the check knows one song per layout, and looks at places and scale steps only. An agent in an OpenClaw sandbox cannot reach the folder unless you mount it; `MELODY_BOOK_SONGS` names another place.
+
 ## Try the parts without an agent
 
 ```bash
@@ -80,6 +95,7 @@ python3 $B/book/book.py plan --kind rs200 --n 3 --seed 5
 python3 $B/book/book.py check melody.mid --plan rs200-n144 --key F --chords "Gm | Gm | Am | Am | Gm | Gm | Bb Am | Gm C" --bar1 4
 uv run --no-project --script $B/take.py draw --kind rs200
 uv run --no-project --script $B/render.py melody.mid melody.mp3 --chords "Gm | Gm | Am | Am | Gm | Gm | Bb Am | Gm C" --bar1 4
+python3 rebuild/rebuild.py        # measures the book again from the fetched songs and compares it with the shipped files
 ./check.sh        # every test
 ```
 
@@ -100,6 +116,8 @@ Without the skill, `openai/gpt-5.6-terra` in OpenClaw 2026.12.18 (thinking mediu
 The book has twelve such cards; these are seven. `book.py cards` prints all of them with their definitions, the rate in each kind of song, and the rate after the same bars are shuffled. Two cards show no gap to the agent in any corpus, and one shows it in the Rolling Stone corpus only.
 
 The plain side of the comparison below is the public counterpart of that column: its files are in the repository.
+
+`rebuild/rebuild.py` measures the songs' side again from the fetched corpora. Here it gave all 627 layouts, the number of songs in all 17 kinds and all 192 card rates as they are in the shipped files. It leaves out the agent's column and the sentences about shuffled bars and differences between kinds.
 
 ## With the skill and without it
 
@@ -125,7 +143,7 @@ The plain side of the comparison below is the public counterpart of that column:
 - They describe how sung sections of 561 songs differ from the melodies this agent writes by default. They say nothing about what makes a song succeed.
 - A layout found in a file means the file has those places. No card and no layout has been judged by ear.
 - The songs are in English, Mandarin and Cantonese, from the 1940s to 2020. The book has no Japanese, Korean or recent chart songs.
-- The check compares a melody with its layout, not with the songs. A melody that passes can still resemble one.
+- A melody that passes both checks can still resemble a song. The copy check knows the song behind the layout and no other.
 
 ## Sound
 
@@ -140,6 +158,8 @@ Flute for the melody, electric piano for the chords, fingered bass: three instru
 | `skills/melody-book/render.py`, `sounds/` | MIDI to audio |
 | `skills/melody-book/take.py` | the draw; and check, audio and reply in one command |
 | `skills/melody-book/verdicts.py` | keeps and shows what you said about earlier melodies |
+| `skills/melody-book/songs.py`, `limits.json` | fetches the songs, and the copy check with its limits |
+| `rebuild/` | measures the book again from the corpora |
 | `comparison/` | the table script and the takes |
 | `tests/`, `check.sh` | tests |
 

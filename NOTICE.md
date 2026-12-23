@@ -2,7 +2,7 @@
 
 ## Data in `skills/melody-book/book/`
 
-`cards.json`, `plans.json` and `kinds.json` hold counts and layouts measured from the corpora below. They are offered under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Give the credits below when you pass them on. The songs belong to their owners, and this repository holds no notes, words, titles or recordings of them.
+`cards.json`, `plans.json`, `kinds.json` and `../limits.json` hold counts, layouts and match limits measured from the corpora below. They are offered under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Give the credits below when you pass them on. The songs belong to their owners, and this repository holds no notes, words, titles or recordings of them.
 
 **Rolling Stone corpus v2.1.** Trevor de Clercq and David Temperley, https://rockcorpus.midside.com/ , [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: 8-bar sung sections were cut from the transcriptions and measured; the notes were left out.
 
