@@ -54,6 +54,12 @@ Then ask, in any chat with your agent:
 
 The book covers 8-bar sections in 4/4.
 
+### If the agent answers without the skill
+
+OpenClaw gives the model a list of installed skills. When the agent has the tool `skills_read`, that list holds names only, and the model reaches descriptions and instructions through `skills_search` (OpenClaw's documentation: `concepts/system-prompt.md`, "Skills", and `tools/skills.md`). A request that does not name the skill can therefore pass it by. In our trials with `openai/gpt-5.6-terra` in OpenClaw 2026.12.18, two fresh agents were asked for a melody with this skill installed as `topliner`, and neither opened it. A test skill named `melody-book` was opened by four of four. <!-- PENDING: final name and its count -->
+
+To choose the skill yourself, start the message with `/skill topliner` and write the request after it. OpenClaw documents that form as always working (`tools/slash-commands.md`, "Skill commands").
+
 ## Try the parts without an agent
 
 ```bash
@@ -68,7 +74,7 @@ uv run --no-project --script $B/render.py melody.mid melody.mp3 --chords "Gm | G
 
 ## The gap the book is built on
 
-Without the skill, `openai/gpt-5.6-terra` in OpenClaw 2026.12.18 (thinking medium) wrote 36 melodies from chords, tempo and key alone, twelve over each of three chord sequences. One file could not be read. The table sets the other 35 beside one sung section per song from three corpora.
+Without the skill, `openai/gpt-5.6-terra` in OpenClaw 2026.12.18 (thinking medium) wrote 36 melodies from chords, tempo and key alone, twelve over each of three chord sequences. One file could not be read. The table sets the other 35 beside one sung section per song from three corpora. The agent's column is from runs on private chord progressions; not reproducible from this repository.
 
 | Share that shows it | Rolling Stone corpus, 99 songs | POP909, 403 songs | Cantopop corpus, 59 songs | Agent, 35 melodies |
 |---|---|---|---|---|
@@ -82,7 +88,7 @@ Without the skill, `openai/gpt-5.6-terra` in OpenClaw 2026.12.18 (thinking mediu
 
 The book has twelve such cards; these are seven. `book.py cards` prints all of them with their definitions, the rate in each kind of song, and the rate after the same bars are shuffled. Two cards show no gap to the agent in any corpus, and one shows it in the Rolling Stone corpus only.
 
-The agent's 35 files stay out of this repository because their chord sequences are private. The plain side of the comparison below can be recomputed.
+The plain side of the comparison below is the public counterpart of that column: its files are in the repository.
 
 ## With the skill and without it
 
@@ -92,9 +98,9 @@ The agent's 35 files stay out of this repository because their chord sequences a
 
 ## What did not work, or did not separate
 
-- **A layout that named its song.** An early version printed each layout's title and artist. One melody written to such a layout met 54% of that song's notes in place and scale step. Melodies written at random to the same layout met 15% at the median and 38% at most, in 1,000 tries. The titles were taken out for that reason. Taking them out did not lower the match in general: over eight pairs of takes with the same layout, the match was lower without the title in four and higher in four.
-- **Straight runs up and down the scale.** Share of notes in runs of three or more neighbouring steps: 24%, 25% and 31% in the three corpora. For gpt-5.6-terra it was 28% without the book (35 melodies) and 29% with it (6). For Claude Fable 5.2 it was 33% without the book (6) and 43% with it (6). The book did not lower it.
-- **A card without a gap.** "Same start, new ending" is as common in the agent's melodies (17%) as in the songs (15% to 19%). It stays in the book so that the agent can see it needs no fixing.
+- **A layout that named its song.** An early version printed each layout's title and artist. One melody written to such a layout met 54% of that song's notes in place and scale step. Melodies written at random to the same layout met 15% at the median and 38% at most, in 1,000 tries. The titles were taken out for that reason. Taking them out did not lower the match in general: over eight pairs of takes with the same layout, the match was lower without the title in four and higher in four. The 54%, the 1,000 tries and the eight pairs are from runs on private chord progressions; not reproducible from this repository.
+- **Straight runs up and down the scale.** Share of notes in runs of three or more neighbouring steps: 24%, 25% and 31% in the three corpora. For gpt-5.6-terra it was 28% without the book (35 melodies) and 29% with it (6). For Claude Fable 5.2 it was 33% without the book (6) and 43% with it (6). The book did not lower it. The agents' figures are from runs on private chord progressions; not reproducible from this repository. `comparison/table.py` prints the same measure for any round.
+- **A card without a gap.** "Same start, new ending" is as common in the agent's melodies (17%, from runs on private chord progressions; not reproducible from this repository) as in the songs (15% to 19%). It stays in the book so that the agent can see it needs no fixing.
 
 ## What it costs
 
