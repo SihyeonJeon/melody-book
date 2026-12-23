@@ -5,8 +5,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE);
 sys.path.insert(0, HERE); import midi
 CHORDS, KEY, PLAN = 'Gm | Gm | Am | Am | Gm | Gm | Bb Am | Gm C', 'F', 'rs200-n144'
 # written to layout rs200-n144: (start beat from bar 1, length, pitch)
-FOLLOWS = [(-1, 1, 67), (0, 1.5, 69), (1.5, 1, 67), (2.5, .5, 69), (3, 1, 70), (4, 2, 72), (7, 1, 67), (8, 1, 69), (9, .5, 70), (9.5, .5, 69), (10, 1, 67), (11, 1, 65), (12, 2, 72),
-           (15, 1, 67), (16, 1, 69), (17, .5, 70), (17.5, .5, 69), (18, 1, 67), (19, 1, 65), (20, 1.5, 72), (22, 1, 65), (23, 4, 72)]
+FOLLOWS = [(-1, 1, 67), (0, 1, 67), (1, .5, 67), (1.5, .5, 67), (2, 1, 69), (3, 1, 69), (4, .5, 72), (4.5, .5, 69), (5, 1, 67), (7, 1, 67), (8, .5, 67), (8.5, 1, 67), (9.5, 1, 67), (10.5, .5, 69), (11, 1, 69),
+           (12, .5, 72), (12.5, .5, 69), (13, 1, 69), (15, 1, 67), (16, .5, 67), (16.5, 1, 67), (17.5, 1, 67), (18.5, .5, 69), (19, 1, 69), (20, 1.5, 70), (22, .5, 67), (22.5, .5, 67), (23, 4, 69)]
 SCALE = [(b, 1, 60 + [0, 2, 4, 5, 7, 9, 11, 12, 11, 9, 7, 5, 4, 2][b % 14]) for b in range(32)]
 def run(*a):
     p = subprocess.run([sys.executable, '-B', BOOK + '/book.py', *a], capture_output=True, text=True); return p.returncode, p.stdout + p.stderr
@@ -26,10 +26,10 @@ class Draws(unittest.TestCase):
 class Check(unittest.TestCase):
     def test_a_file_written_to_the_layout_has_every_item(self):
         t = check(FOLLOWS).split('\nPlan ')[1]
-        self.assertNotIn('not found', t, t); self.assertNotIn('does not have', t); self.assertIn('4 in the plan, 4 in the melody', t); self.assertEqual(len(re.findall(r': found', t)), 13)
+        self.assertNotIn('not found', t, t); self.assertNotIn('does not have', t); self.assertIn('4 in the plan, 4 in the melody', t); self.assertEqual(len(re.findall(r': found', t)), 19)
     def test_a_scale_in_quarter_notes_does_not(self):
         t = check(SCALE); self.assertIn('1 line\n', t)
-        for item in ('line 2 starts at bar 2 beat 4: not found', 'last bar, no note: not found', 'Stop at the middle: not found', 'Last bar left open: not found'): self.assertIn(item, t)
+        for item in ('about 4 in 10 notes fall between two beats (within 1): not found', 'line 2 starts at bar 2 beat 4: not found', 'last bar, no note: not found', 'Stop at the middle: not found', 'Last bar left open: not found'): self.assertIn(item, t)
     def test_one_moved_line_is_named(self):
         t = check([(s + (1 if 7 <= s <= 12 else 0), l, p) for s, l, p in FOLLOWS]); self.assertIn('line 2 starts at bar 2 beat 4: not found', t); self.assertIn('line 4 starts at bar 6 beat 3: found', t)
     def test_a_file_that_is_not_midi_is_an_error(self):
@@ -38,9 +38,9 @@ class Check(unittest.TestCase):
 class Files(unittest.TestCase):
     def test_the_book_is_the_one_that_was_measured(self):
         for l in open(BOOK + '/SHA256SUMS'): h, n = l.split(); self.assertEqual(hashlib.sha256(open(f'{BOOK}/{n}', 'rb').read()).hexdigest(), h, n)
-    def test_a_layout_has_places_and_nothing_else(self):
+    def test_a_layout_has_places_and_three_figures(self):
         for p in json.load(open(BOOK + '/plans.json'))['plans']:
-            self.assertEqual(set(p), {'id', 'kinds', 'section', 'list', 'lines', 'returns', 'top', 'last_bar', 'credit'}); self.assertRegex(p['id'], r'^(rs200|pop909|cantopop)-n\d{3}$'); self.assertEqual(set(p['top']), {'at', 'reached', 'times'})
+            self.assertEqual(set(p), {'id', 'kinds', 'section', 'list', 'lines', 'returns', 'top', 'last_bar', 'notes', 'credit'}); self.assertEqual(set(p['notes']), {'per_line', 'main', 'off'}); self.assertRegex(p['id'], r'^(rs200|pop909|cantopop)-n\d{3}$'); self.assertEqual(set(p['top']), {'at', 'reached', 'times'})
     @unittest.skipUnless(os.environ.get('SONG_NAMES'), 'needs SONG_NAMES, a private list of the songs kept outside this repository')
     def test_no_file_names_a_song(self):
         """SONG_NAMES: JSON files with title and artist, separated by colons. One-word names count when a data value is exactly that word."""
