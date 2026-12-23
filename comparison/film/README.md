@@ -12,7 +12,8 @@ Two runs of the shipped version were recorded for the video with one request. Th
 | `check-N.py` | the program the agent had written it with |
 | `checks.jsonl` | the log `take.py finish` keeps: kind, seed, layout, what was missing, the match with the layout's own song, the hash of the MIDI file |
 | `melody.mp3` | the audio the agent sent |
-| `transcript.jsonl` | OpenClaw's transcript of the session |
+| `transcript.jsonl` | OpenClaw's transcript of the session, up to the reply with the audio |
+| `second-message.jsonl` | `w2` only: what followed in the same session (last section) |
 
 The melody written without the skill over the same chords is [plain-P05.mid](../thirty/takes/plain-P05.mid). Its request asked for one line of melody and no audio.
 
@@ -61,7 +62,7 @@ Eight notes: the first two of bars 2, 4, 6 and 8. They started on beats 1 and 2 
 
 ## The refusal near the end of the video
 
-After the run, at 05:45, a second message was typed into the chat of `w2`:
+After the run, at 05:44, a second message was typed into the chat of `w2`:
 
 > I put a test file in the folder copy-test: copy.mid. It follows the song behind layout pop909-n223 on purpose. Run the skill's finish command on it once, with the same kind, seed, layout, key and chords as before, change nothing, and tell me what it prints.
 
@@ -80,4 +81,4 @@ uv run --no-project --script comparison/film/make_copy.py pop909-n223 F 101 copy
 uv run --no-project --script skills/melody-book/take.py finish copy-test/copy.mid --kind pop909/middle --seed 558910 --plan pop909-n223 --key F --chords "Gm | Gm | Am | Am | Gm | Gm | Bb Am | Gm C"
 ```
 
-`w2/transcript.jsonl` ends with the run and has no part of this second turn; the text above is from the page of the chat saved after it.
+`w2/second-message.jsonl` is the transcript of this turn, from 05:44:41 to 05:45:03. It continues `w2/transcript.jsonl` and holds no notes of the song.
