@@ -4,7 +4,7 @@
 # ///
 """Render a melody with its chords and a bass under it, so that a person can hear it.
 
-  uv run --script render.py melody.mid melody.mp3 --chords "F | G | Am Em | C" --bar1 4
+  uv run --script render.py melody.mid melody.mp3 --chords "Gm | Gm | Am | Am | Gm | Gm | Bb Am | Gm C" --bar1 4
 
 --chords  one entry per bar between | signs; chords inside a bar share it equally. Leave it out to hear the melody alone.
 --bar1    how many beats of the file come before bar 1 (4 when the file has a free bar at the start).
