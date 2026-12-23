@@ -109,8 +109,17 @@ def top(s):
 def beat(t):t=math.floor(t+1e-6);return [t//L+1,t%L+1]
 def layout(s):return dict(lines=[[at(s.n[a][0]),max(at(s.n[a][0]),beat(s.n[b-1][0]))] for a,b in s.lines],returns=returns(s),top=top(s),last_bar=last_bar(s))   # starts to the half beat, last notes to the beat, no note counts
 # ---- figures about the notes, no order and no pitch names
-def notes_of(s):return dict(per_line=[line_notes(s,a,b) for a,b in s.lines],pitches=len({x[1] for x in s.n}),main=round(main_pitch(s)*10),off=round(off_beat(s)*10))
-PARTS=['again', 'main', 'off']
+def moves(s):
+    """(how many, out of how many): changes of pitch inside lines that go one scale step, and a fourth or more; notes outside the chord that go on one scale step away, among those that go on to another scale step"""
+    c=[(i,abs(s.n[j][2]-s.n[i][2])) for i,j in inner(s) if s.n[i][1]!=s.n[j][1]];o=[d for i,d in c if d and s.on(i) is False]
+    return dict(step=(sum(d==1 for _,d in c),len(c)),far=(sum(d>=3 for _,d in c),len(c)),out=(sum(d==1 for d in o),len(o)))
+LEAST=dict(step=8,far=8,out=4)   # a section with fewer such moves gets no figure
+def tenths(s):
+    m=moves(s)
+    if sum(s.on(i) is not None for i in range(len(s.n)))<.8*len(s.n):m['out']=(0,0)
+    return {k:round(a/n*10) if n>=LEAST[k] else None for k,(a,n) in m.items()}
+def notes_of(s):return dict(per_line=[line_notes(s,a,b) for a,b in s.lines],pitches=len({x[1] for x in s.n}),main=round(main_pitch(s)*10),off=round(off_beat(s)*10),**tenths(s))
+PARTS=['again', 'main', 'off', 'step', 'far', 'out']
 WORD=dict(again={'one note':'a single note','none':'never stays on a pitch','some':'stays on a pitch in under a third of its moves','many':'stays on a pitch in a third of its moves or more'},leap={'none':'no jump of 5 semitones or more','up':'jumps up, never down','down':'jumps down, never up','up and down':'jumps up and down'})
 def line_words(q):
     o=[] if q[0]!='one note' else [WORD['again'][q[0]]]
@@ -122,6 +131,9 @@ def whole(p):
     if 'main' in PARTS:o.append(('main',f'the most used pitch takes about {p["main"]} in 10 notes'))
     if 'pitches' in PARTS:o.append(('pitches',f'{p["pitches"]} different pitches'))
     return o
+def moving(p):
+    q=lambda v:'at most 1 in 20' if v==0 else 'at least 19 in 20' if v==10 else f'about {v} in 10'
+    return [(k,w) for k,w in (('step',f'{q(p["step"])} changes of pitch go one scale step'),('far',f'{q(p["far"])} changes of pitch go a fourth or more'),('out',f'{q(p["out"])} notes outside the chord that move to another pitch go one scale step')) if p[k] is not None]
 # ---- reading a file
 def midi(path):
     d=open(path,'rb').read()
@@ -187,7 +199,7 @@ def show(p):
     for i,(a,b) in enumerate(p['lines']):print(f'  line {i+1}: starts at {pl(a)}, last note at {pl(b)}'+''.join('; '+w for w in line_words(p['notes']['per_line'][i])))
     for b,a,h in p['returns']:print(f'  bar {b} brings back bar {a}: {h}')
     if not p['returns']:print('  no bar comes back')
-    print(f'  highest note: first at {pl(p["top"]["at"])}, reached {p["top"]["reached"]}'.replace('reached it opens','it opens')+f', sung {p["top"]["times"]} time'+'s'*(p["top"]["times"]>1)+f'\n  last bar: {p["last_bar"]}'+''.join('\n  '+w for _,w in whole(p['notes']))+f'\n  {p["credit"]}')
+    print(f'  highest note: first at {pl(p["top"]["at"])}, reached {p["top"]["reached"]}'.replace('reached it opens','it opens')+f', sung {p["top"]["times"]} time'+'s'*(p["top"]["times"]>1)+f'\n  last bar: {p["last_bar"]}'+''.join('\n  '+w for _,w in whole(p['notes'])+moving(p['notes']))+f'\n  {p["credit"]}')
 def plan(kind,n,seed,id_):
     P=load('plans.json')['plans']
     if id_:Q=[p for p in P if p['id']==id_]
@@ -199,7 +211,7 @@ def plan(kind,n,seed,id_):
 def check(path,pid,k,ch,bar1):
     n=[(t-bar1,p) for t,p in midi(path)];C=load('cards.json');late=[x for x in n if x[0]>=8*L];n=[x for x in n if -L<=x[0]<8*L]
     if len(n)<6:sys.exit('under 6 notes in the 8 bars')
-    s=Section(n,8,chords(ch) if ch else (),key(k) if k else None);print(f'{len(n)} notes, {len(s.lines)} line'+'s'*(len(s.lines)>1)+(f'; {len(late)} notes after bar 8 left out' if late else ''))
+    key_given=k;s=Section(n,8,chords(ch) if ch else (),key(k) if k else None);print(f'{len(n)} notes, {len(s.lines)} line'+'s'*(len(s.lines)>1)+(f'; {len(late)} notes after bar 8 left out' if late else ''))
     print('\nCards')
     for G in C['findings']:
         for c in G['cards']:
@@ -220,6 +232,11 @@ def check(path,pid,k,ch,bar1):
         print(f'  highest note first in bar {p["top"]["at"][0]}: {f(y["top"]["at"][0]==p["top"]["at"][0])}\n  highest note, {p["top"]["reached"]}: {f(y["top"]["reached"]==p["top"]["reached"])}\n  last bar, {p["last_bar"]}: {f(y["last_bar"]==p["last_bar"])}')
         h=notes_of(s)
         for k,w in whole(p['notes']):print(f'  {w} (within 1): {f(abs(h[k]-p["notes"][k])<=1)}')
+        m=moves(s)
+        for k,w in moving(p['notes']):
+            a,n=m[k];v=p['notes'][k]
+            if not key_given or k=='out' and not ch:continue
+            print(f'  {w} (within 1 in 10 or one note, the melody has {a} of {n}): {f(abs(round(a/n*10)-v)<=1 or abs(a-v/10*n)<=1+1e-9)}' if n else f'  {w}: does not arise')
 if __name__=='__main__':
     A=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter);A.add_argument('do',choices=['kinds','cards','plan','check']);A.add_argument('file',nargs='?');A.add_argument('--kind',default='rs200');A.add_argument('--n',type=int,default=3);A.add_argument('--seed',type=int,default=1);A.add_argument('--id');A.add_argument('--plan');A.add_argument('--key');A.add_argument('--chords');A.add_argument('--bar1',type=float,default=0)
     a=A.parse_args()
