@@ -80,6 +80,20 @@ def top(s):
     return dict(at=at(s.n[i][0]),reached='it opens a line' if i in {a for a,b in s.lines} else 'by a jump up of 5 semitones or more' if d>=5 else 'by a smaller move up',times=sum(x[1]==t for x in s.n))
 def beat(t):t=math.floor(t+1e-6);return [t//L+1,t%L+1]
 def layout(s):return dict(lines=[[at(s.n[a][0]),max(at(s.n[a][0]),beat(s.n[b-1][0]))] for a,b in s.lines],returns=returns(s),top=top(s),last_bar=last_bar(s))   # starts to the half beat, last notes to the beat, no note counts
+# ---- figures about the whole section, no order and no pitch names
+def moves(s):
+    """(how many, out of how many), over the whole section: moves from one note to the next that lie in a run of three or more moves the same way, where a repeated pitch counts as a move and ends the run; changes of pitch that turn back, among those that follow another change, repeated pitches skipped; moves that stay on the same pitch; notes that start on a beat"""
+    p=[x[1] for x in s.n];d=[(b>a)-(b<a) for a,b in zip(p,p[1:])];c=[x for x in d if x];r=i=0
+    while i<len(d):
+        j=i+1
+        while j<len(d) and d[j]==d[i]:j+=1
+        if d[i] and j-i>=3:r+=j-i
+        i=j
+    return dict(run=(r,len(d)),turn=(sum(a!=b for a,b in zip(c,c[1:])),max(len(c)-1,0)),stay=(len(d)-len(c),len(d)),beat=(sum(abs(x[0]-round(x[0]))<.1 for x in s.n),len(s.n)))
+def notes_of(s):return {k:round(a/n*10) if n>=8 else None for k,(a,n) in moves(s).items()}   # under 8 of them: no figure
+def moving(p):
+    q=lambda v:'at most 1 in 20' if v==0 else 'at least 19 in 20' if v==10 else f'about {v} in 10'
+    return [(k,w) for k,w in (('run',f'{q(p["run"])} moves from note to note are part of a run of three or more moves the same way, all up or all down; a repeated pitch or a turn ends a run'),('turn',f'{q(p["turn"])} changes of pitch turn back, up after down or down after up, repeated pitches skipped'),('stay',f'{q(p["stay"])} moves from note to note stay on the same pitch'),('beat',f'{q(p["beat"])} notes start on one of the four beats of a bar')) if p[k] is not None]
 # ---- reading a file
 def midi(path):
     d=open(path,'rb').read()
@@ -145,7 +159,7 @@ def show(p):
     for i,(a,b) in enumerate(p['lines']):print(f'  line {i+1}: starts at {pl(a)}, last note at {pl(b)}')
     for b,a,h in p['returns']:print(f'  bar {b} brings back bar {a}: {h}')
     if not p['returns']:print('  no bar comes back')
-    print(f'  highest note: first at {pl(p["top"]["at"])}, reached {p["top"]["reached"]}'.replace('reached it opens','it opens')+f', sung {p["top"]["times"]} time'+'s'*(p["top"]["times"]>1)+f'\n  last bar: {p["last_bar"]}\n  {p["credit"]}')
+    print(f'  highest note: first at {pl(p["top"]["at"])}, reached {p["top"]["reached"]}'.replace('reached it opens','it opens')+f', sung {p["top"]["times"]} time'+'s'*(p["top"]["times"]>1)+f'\n  last bar: {p["last_bar"]}'+''.join('\n  '+w for _,w in moving(p['notes']))+f'\n  {p["credit"]}')
 def plan(kind,n,seed,id_):
     P=load('plans.json')['plans']
     if id_:Q=[p for p in P if p['id']==id_]
@@ -173,6 +187,9 @@ def check(path,pid,k,ch,bar1):
         x=[r for r in y['returns'] if r[0] not in [q[0] for q in p['returns']]]
         if x:print('  returns the plan does not have: '+', '.join(f'bar {r[0]} of bar {r[1]} ({r[2]})' for r in x))
         print(f'  highest note first in bar {p["top"]["at"][0]}: {f(y["top"]["at"][0]==p["top"]["at"][0])}\n  highest note, {p["top"]["reached"]}: {f(y["top"]["reached"]==p["top"]["reached"])}\n  last bar, {p["last_bar"]}: {f(y["last_bar"]==p["last_bar"])}')
+        m=moves(s)
+        for k,w in moving(p['notes']):
+            a,n=m[k];v=p['notes'][k];print(f'  {w} (within 1 in 10 or one note, the melody has {a} of {n}): {f(abs(round(a/n*10)-v)<=1 or abs(a-v/10*n)<=1+1e-9)}' if n else f'  {w}: does not arise')
 if __name__=='__main__':
     A=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter);A.add_argument('do',choices=['kinds','cards','plan','check']);A.add_argument('file',nargs='?');A.add_argument('--kind',default='rs200');A.add_argument('--n',type=int,default=3);A.add_argument('--seed',type=int,default=1);A.add_argument('--id');A.add_argument('--plan');A.add_argument('--key');A.add_argument('--chords');A.add_argument('--bar1',type=float,default=0)
     a=A.parse_args()

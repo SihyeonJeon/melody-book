@@ -25,7 +25,7 @@ def compare(folder):
     plans = {p['id']: p for p in load('plans.json')['plans']}; same = 0; differs = []
     for i, (s, x, role, _), kinds, y in zip(songs.ids(S), S, K, D):
         p = plans.get(i, {}); ok = all(p.get(k) == v for k, v in y.items()) and p.get('section') == role and sorted(p.get('kinds', [])) == sorted(kinds)
-        if ok and 'notes' in p: ok = {k: v for k, v in json.loads(json.dumps(book.notes_of(x))).items() if k in p['notes'] and k != 'per_line'} == {k: v for k, v in p['notes'].items() if k != 'per_line'} and [q[0] for q in p['notes']['per_line']] == [q[0] for q in book.notes_of(x)['per_line']]
+        if ok and 'notes' in p: ok = {k: v for k, v in json.loads(json.dumps(book.notes_of(x))).items() if k in p['notes'] and k != 'per_line'} == {k: v for k, v in p['notes'].items() if k != 'per_line'} and [q[0] for q in p['notes'].get('per_line', [])] == [q[0] for q in book.notes_of(x).get('per_line', [])]
         same += ok
         if not ok: differs.append(f'layout {i}')
     r = {'layouts': (same, len(plans))}; n = collections.Counter(k for v in K for k in v); J = {k['kind']: k['songs'] for k in load('kinds.json')['kinds']}; r['kinds'] = (sum(n[k] == v for k, v in J.items()), len(J)); good = total = 0
