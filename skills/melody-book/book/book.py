@@ -146,12 +146,15 @@ def show(p):
     for b,a,h in p['returns']:print(f'  bar {b} brings back bar {a}: {h}')
     if not p['returns']:print('  no bar comes back')
     print(f'  highest note: first at {pl(p["top"]["at"])}, reached {p["top"]["reached"]}'.replace('reached it opens','it opens')+f', sung {p["top"]["times"]} time'+'s'*(p["top"]["times"]>1)+f'\n  last bar: {p["last_bar"]}\n  {p["credit"]}')
+def both_halves(p):
+    """does a line of the layout reach bars 1 to 4, and one bars 5 to 8? Two of the 627 leave a half empty; a draw passes them over and takes the next"""
+    return any(z[0]>=5 for a,z in p['lines']) and any(a[0]<=4 for a,z in p['lines'])
 def plan(kind,n,seed,id_):
     P=load('plans.json')['plans']
     if id_:Q=[p for p in P if p['id']==id_]
     else:
         Q=[p for p in P if kind in p['kinds']]
-        if Q:Q=random.Random(seed).sample(Q,min(n,len(Q)))
+        if Q:Q=[p for p in random.Random(seed).sample(Q,min(n+2,len(Q))) if both_halves(p)][:n]
     if not Q:sys.exit('nothing there; see book.py kinds')
     for p in Q:show(p)
 def check(path,pid,k,ch,bar1):

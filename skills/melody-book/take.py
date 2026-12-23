@@ -40,6 +40,17 @@ def items(path, plan, key, chords, bar1):
         elif m := re.match(r'(\s+)(.*): (found|not found)$', r): good.append(((line + ' ' if len(m[1]) > 2 else '') + m[2], m[3] == 'found'))
     return good, extra
 
+def shared(a, missing):
+    """for each missing return, how much the two bars share and the note places that only one of them has"""
+    s = book.Section([(t - a.bar1, p) for t, p in book.midi(a.file) if -4 <= t - a.bar1 < 32], 8, (), book.key(a.key)); out = ''
+    beats = lambda q: ', '.join(f'{x % 8 / 2 + 1:g}' + ' of the bar before' * (x < 0) for x in sorted(q)) or 'none'
+    for x, y, pitch in re.findall(r'bar (\d) brings back bar (\d), places (and pitches|only)', '; '.join(missing)):
+        at = lambda c: {(book.g(n[0] - 4 * c), n[2] if pitch != 'only' else 0) for n in s.B[c]}
+        p, q = at(int(x) - 1), at(int(y) - 1); one, two = {t for t, _ in p - q}, {t for t, _ in q - p}; other = one & two
+        out += f' Bar {x} shares {len(p & q)} of {max(len(p), len(q))} notes with bar {y}, and three in four are needed. Beats in bar {y} alone: {beats(two - other)}; in bar {x} alone: {beats(one - other)}' + f'; on the same beat with another pitch: {beats(other)}' * bool(other) + '.'
+        if y == '1' and s.n[0][0] < -1e-6 and 'count as' not in out: out += ' Notes before bar 1 count as part of bar 1.'
+    return out
+
 def finish(a):
     import render
     a.heard = ' '.join((a.heard or '').split()) or None
@@ -60,7 +71,7 @@ def finish(a):
     if over: print(f"Copy check: the melody meets {copy['match']:.0%} of the notes of the song its layout came from. The limit for this layout is {copy['limit']:.0%}. The shared notes stand in bars {', '.join(map(str, copy['bars']))}.")
     if over and done >= CHECKS: print('NOT FINISHED. Leave this melody: draw again with `take.py draw` and write another one before you reply.'); return
     if (over or missing) and done < CHECKS:
-        print('NOT FINISHED. ' + ('This is the file of an earlier check, and a version counts once. ' if seen else '') + ('Write those bars anew, with other pitches or other places inside the line' if over else 'Change the melody so that it has the missing items') + ', and run this command again before you reply.' + (LINES if any(m.startswith('line ') for m in missing) or 'line' in extra else '')); return
+        print('NOT FINISHED. ' + ('This is the file of an earlier check, and a version counts once. ' if seen else '') + ('Write those bars anew, with other pitches or other places inside the line' if over else 'Change the melody so that it has the missing items') + ', and run this command again before you reply.' + shared(a, missing) + (LINES if any(m.startswith('line ') for m in missing) or 'line' in extra else '')); return
     mp3 = os.path.splitext(os.path.abspath(a.file))[0] + '.mp3'; out = io.StringIO()
     with contextlib.redirect_stdout(out): render.main([a.file, mp3, '--chords', a.chords, '--bar1', str(a.bar1)])
     print(out.getvalue().split('\n')[0]); early = sum(y[0] < x[1] - 1e-6 for x, y in zip(notes, notes[1:]))

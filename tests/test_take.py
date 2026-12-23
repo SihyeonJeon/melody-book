@@ -23,6 +23,21 @@ class Take(unittest.TestCase):
         for (kind, seed), ids in want.items():
             with tempfile.TemporaryDirectory() as w: t = run('draw', '--kind', kind, '--seed', str(seed), '--workspace', w)[1]
             self.assertIn(f'seed {seed}.', t); self.assertEqual(re.findall(r'^\w+-n\d+$', t, re.M), ids)
+    def test_a_layout_with_an_empty_half_is_passed_over(self):
+        for (kind, seed), old, new in ((('rs200', 7), ['rs200-n114', 'rs200-n016', 'rs200-n121'], ['rs200-n114', 'rs200-n121', 'rs200-n067']), (('rs200/bridge', 5), ['rs200-n081', 'rs200-n019', 'rs200-n028'], ['rs200-n081', 'rs200-n019', 'rs200-n042'])):
+            import book, random; every = [p for p in book.load('plans.json')['plans'] if kind in p['kinds']]; self.assertEqual([p['id'] for p in random.Random(seed).sample(every, 3)], old)
+            with tempfile.TemporaryDirectory() as w: self.assertEqual(re.findall(r'^\w+-n\d+$', run('draw', '--kind', kind, '--seed', str(seed), '--workspace', w)[1], re.M), new)
+        every = book.load('plans.json')['plans']; self.assertEqual((len(every), [p['id'] for p in every if not book.both_halves(p)]), (627, ['rs200-n016', 'rs200-n028']))
+        for k in book.load('kinds.json')['kinds']: self.assertEqual(k['songs'], sum(k['kind'] in p['kinds'] for p in every))
+    def test_a_missing_return_says_what_the_two_bars_share(self):
+        import book, take, types
+        with tempfile.TemporaryDirectory() as d:
+            f = d + '/m.mid'; a = types.SimpleNamespace(file=f, bar1=4, key='C'); bar = lambda b, *at: [(4 * b + t, .5, p) for t, p in at]; put = lambda *n: midi.write(f, sorted(sum(n, [])))
+            put(bar(1, (0, 60), (1, 62), (2, 64)), bar(2, (0, 60), (1, 62), (2.5, 64)))
+            self.assertEqual(take.shared(a, ['bar 2 brings back bar 1, places only']), ' Bar 2 shares 2 of 3 notes with bar 1, and three in four are needed. Beats in bar 1 alone: 3; in bar 2 alone: 3.5.')
+            put([(3.5, .5, 60)], bar(1, (0, 60), (1, 62)), bar(2, (0, 60), (1, 65)))
+            self.assertEqual(take.shared(a, ['line 1 starts at bar 1 beat 1', 'bar 2 brings back bar 1, places and pitches']), ' Bar 2 shares 1 of 3 notes with bar 1, and three in four are needed. Beats in bar 1 alone: 4.5 of the bar before; in bar 2 alone: none; on the same beat with another pitch: 2. Notes before bar 1 count as part of bar 1.')
+            self.assertNotIn('count as', take.shared(a, ['bar 3 brings back bar 2, places only'])); self.assertEqual(take.shared(a, ['last bar, no note']), '')
     def test_an_item_of_a_kind_it_has_not_met_passes_through(self):
         import book, take
         old = book.check; book.check = lambda *a: print('5 notes\n\nPlan x (rules)\n  lines: 1 in the plan, 1 in the melody\n  line 1 starts at bar 1 beat 1: found; ends at bar 2 beat 1: not found\n    something new about it: not found\n  a whole new thing (within 1): found\n    not checked, give --chords')
@@ -46,6 +61,7 @@ class Take(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             f = d + '/melody.mid'; go = lambda: run('finish', f, '--kind', 'rs200', '--seed', '5', '--plan', PLAN, '--key', KEY, '--chords', CHORDS)[1]; put = lambda notes: midi.write(f, [(s + 4, l, p) for s, l, p in notes])
             put(SCALE); t = go(); self.assertIn('Check 1 of 6. ', t); self.assertIn('Not found: line 1 starts at beat 4 of the bar before bar 1', t); self.assertIn('\nNOT FINISHED. Change the melody', t); self.assertNotIn('MEDIA:', t)
+            self.assertIn('Bar 5 shares ', t)
             for _ in range(6): t = go()                     # the same file again and again is one version
             self.assertIn('Check 1 of 6. ', t); self.assertIn('\nNOT FINISHED. This is the file of an earlier check, and a version counts once.', t)
             put(FOLLOWS); t = go(); self.assertIn('Check 2 of 6. ', t); self.assertIn('\nFINISHED.', t); self.assertNotIn('Not found', t); self.assertEqual(len(re.findall(r'^\| \d', t, re.M)), len(FOLLOWS)); self.assertIn('| 0 | 4 | G4 | 1 |', t)
