@@ -17,6 +17,8 @@
 | 04:21 | all 160 runs of the finals | `final-x`, and the rule by which it replaces `final-w` |
 | 04:32 | no run of `final-x` | its commit, its book, the program that reads the runs |
 | 05:00 | 33 of the 40 runs in; none measured | seven runs to be run again after a machine was lost |
+| 05:30 | all 40 runs of `final-x`; the video's run `w1` | the rule for the run the video shows |
+| 05:32 | the same; no run `w2` | the program that reads point 2 of that rule |
 
 ## The guard (02:17)
 
@@ -133,3 +135,26 @@ One run of `final-x` went on after the command had said that no checks were left
 | rows of ten on which the repeats lie 18 points or more away, at most 2 | 0 | - |
 | mean shift over the one-way row and the nine | 13.9 | 7.9 |
 | replaces `final-w` | - | no |
+
+## Which run the video shows (05:30 and 05:47)
+
+This section concerns the video only. The skill that ships and the comparison are untouched by it.
+
+The video shows one run of the shipped version, typed as `$melody-book Write a melody over Gm | Gm | Am | Am | Gm | Gm | Bb Am | Gm C in F major at 101 BPM, 8 bars, and send me the audio.` Two runs of that version were recorded with that request. Both are in [film/](film/README.md) with every version of the MIDI file and of the program the agent wrote it with, `checks.jsonl`, the audio, the transcript and a table of counts. Five recordings with the same request came before them, one each on `book-a`, `book-b` and `book-d` and two on `book-c`; the repository leaves those recordings out, since another version ships.
+
+**The first run, `w1`.** It was the first run of the shipped version with an unfinished check, a last check with nothing missing, and audio in the chat: 14 of 17 items on check 1, 15 on check 2, all 17 on check 3. That choice read the checks and not the notes. Two language models that had been told nothing of the project then read the work. One was given the cut with its sound and described the melody as "jagged, bouncy zig-zags … somewhat spiky and mechanical in places". The other was given a draft of the text about the skill and counted the file: 47 of its 48 notes last half a beat. Measured like the 30 runs of `final-w` in the final round, `w1` lies above their middle 80% on the share of waits equal to the wait before (.87; the band runs from .32 to .79). It is also above on four other counts: changes of pitch that turn back, notes of the most common length, waits of the most common length, and the number of notes. In the agent's first file of that run, 47 of the 48 notes already lasted half a beat.
+
+**The rule, fixed at 05:30 with `w1` seen and before any further run.** A run is shown when (1) its last check finished with nothing missing, a check before it was unfinished, and the audio arrived in the chat; and (2) its melody lies inside the middle 80% of the 30 runs, ends included, on three counts: waits equal to the wait before (.32 to .79), changes of pitch of one scale step (.15 to .69), changes of pitch of a fourth or more (.03 to .37). Up to six further runs, in order; the first that meets both is shown and recording stops; if none does, `w1` is shown. The program that reads point 2 was fixed at 05:32, before the next run existed.
+
+**The second run, `w2`, recorded from 05:35 to 05:40.** The agent worked from 05:37:09 to 05:38:36. Check 1 found 18 of 19 items and gave no audio; check 2 found all 19. Equal waits .46, one-step moves .57, leaps of a fourth or more .17: inside on all three. It is the run in the video, and no further run was recorded.
+
+**What the rule did not name.** On two other counts `w2` lies above the middle 80% of the 30: moves inside a run of three or more one way, .48 (13 of 27; the band ends at .45), and notes that start on a beat, .71 (the band ends at .65). The first of these is the count the video's own figure is made of (62, 22, 19). The layout the agent picked prints "about 4 in 10" for it, and the melody written without the skill over the same chords has .79 (27 of 34). The video shows 13 of 27 and 27 of 34 at the two melodies.
+
+| | without the skill, same chords | `w1` | `w2` |
+|---|---|---|---|
+| moves inside a run of three or more one way | .79 | .13 | .48 |
+| waits equal to the wait before | .73 | .87 | .46 |
+
+`python3 comparison/film.py` prints these and the other counts, and the rule's verdict on both runs, from the files.
+
+**Limits.** The rule was written after `w1` had been seen, described by a model and counted, and its three counts are the ones those remarks point to. The band comes from 30 runs whose requests named a kind of song and a seed; the video's request names neither. Of the ten runs of that sort in `comparison/last`, 7 lie inside the band on all three counts. Inside the band says that a run is not an outlier among the 30 on these counts. It says nothing on whether the melody is good.

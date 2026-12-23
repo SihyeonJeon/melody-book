@@ -160,6 +160,8 @@ One file of the 30 without the skill could not be read. In the songs' column eve
 
 **When nobody names the skill.** Ten more runs had `final-w` installed and the request of the runs without the skill: no name, no kind, no seed. The agent used it in all ten, and nine ended with every item found. All ten sent the MIDI file, the MP3 and the four closing lines. The first row came to 29%, against 22% for `final-w` named in the request, on the same ten sequences. Ten runs with `final-a`, also not named, came before: the agent used it in all ten, nine ended with every item found, and nine sent audio. In the first round `book-c`, not named either, sent audio in 9 of 10 runs, one of them a WAV file of its own; the first version of the steps, `book-first`, in 1 of 10.
 
+**The run in the video.** The video shows `w2`, the second of two runs of this version recorded with the example request above. The first, `w1`, had 47 of its 48 notes half a beat long and lay outside the middle 80% of the 30 `final-w` melodies on equal waits; a rule written after it had been seen, and before the second was run, passed it over. Both are in [comparison/film](comparison/film/README.md) with a table of counts, and the rule is in [AMENDMENTS.md](comparison/AMENDMENTS.md). The comparison leaves both out of its counts.
+
 The first round compared the versions `book-a`, `book-b` and `book-c` by a [plan](comparison/thirty/PLAN.md) written before any run. The first row, the last three, the final round, one more version after it and the rules for both were added later, most of them after results had been seen: [what was added, and when](comparison/AMENDMENTS.md). The folders list 370 runs with their files; the 20 runs with `book-c` and `book-first` not named are left out.
 
 ```bash
@@ -167,6 +169,7 @@ python3 comparison/rule.py comparison/finals      # the rule, its result and the
 python3 comparison/rule.py comparison/last        # the rule for one more version, and its result
 python3 comparison/places.py comparison/finals    # every row for every version, and the match with the song of the layout
 python3 comparison/table.py comparison/finals     # cards, items of the layout, versions checked, seconds
+python3 comparison/film.py                        # the two runs recorded for the video, and the rule between them; needs no songs
 ```
 
 The first three need the fetched songs. `comparison/thirty` and `comparison/book-d` hold the earlier runs.
