@@ -25,11 +25,11 @@ rs200-n144
 | Drawing the layouts | `take.py draw` picks a seed by chance; a kind and a seed always draw the same three |
 | Saying whether the file has the lines, returns and highest note of its layout | `book.py check`, which reads the MIDI file. No model is asked |
 | Instruments, level and mix | `render.py`, fixed |
-| The reply: seed, layout, what is missing, the note list, the audio | `take.py finish` writes it from the files; the agent sends it |
+| The last lines of the reply: kind, seed, layout and what is missing; the copy check; the MIDI file and the audio | `take.py finish` writes them from the files; the agent sends them |
 | Whether the melody comes too near the song its layout was taken from | the copy check in `take.py finish`, once you have fetched the songs (below) |
 | Whether the melody is any good | you |
 
-The agent revises at most five times, on what the check could not find, and the reply says what is still missing. `checks.jsonl` beside each melody keeps every check with the hash of the file it read. It is told not to grade its own melody.
+The agent writes at most six versions of a melody, changing what the check could not find, and the reply says what is still missing. `checks.jsonl` beside each melody keeps one line per version with the hash of the file. It is told not to grade its own melody.
 
 ## What it keeps between sessions
 
@@ -81,9 +81,9 @@ This repository holds no notes, so the check needs the three public corpora. Thi
 uv run --no-project --script skills/melody-book/songs.py get
 ```
 
-From then on `take.py finish` runs the check. Over the limit it withholds the audio and the reply, names the bars that hold the shared notes, and the agent writes them anew. The limit for a layout is 30%, or the match that 99 in 100 random melodies written to that layout stayed at, whichever is higher, and never more than 50%. `limits.json` has the figure for each layout, from 1,000 random melodies each. For 15 of the 627 layouts it is above 50%, because the song's section has few notes; there a melody written by chance is refused more often than one time in 100.
+From then on `take.py finish` runs the check. Over the limit it makes no audio, names the bars that hold the shared notes, and the agent writes them anew. The limit for a layout is 30%, or the match that 99 in 100 random melodies written to that layout stayed at, whichever is higher, and never more than 50%. `limits.json` has the figure for each layout, from 1,000 random melodies each. For 15 of the 627 layouts it is above 50%, because the song's section has few notes; there a melody written by chance is refused more often than one time in 100.
 
-Without the songs, every reply says that the check was not run. With them, a pass is no proof that nothing was borrowed: the check knows one song per layout, and looks at places and scale steps only. An agent in an OpenClaw sandbox cannot reach the folder unless you mount it; `MELODY_BOOK_SONGS` names another place.
+Without the songs, the reply says that the check was not run. With them, a pass is no proof that nothing was borrowed: the check knows one song per layout, and looks at places and scale steps only. An agent in an OpenClaw sandbox cannot reach the folder unless you mount it; `MELODY_BOOK_SONGS` names another place.
 
 ## Try the parts without an agent
 
@@ -128,7 +128,8 @@ The plain side of the comparison below is the public counterpart of that column:
 ## What did not work, or did not separate
 
 - **A layout that named its song.** An early version printed each layout's title and artist. One melody written to such a layout met 54% of that song's notes in place and scale step. Melodies written at random to the same layout met 15% at the median and 38% at most, in 1,000 tries. The titles were taken out for that reason. Taking them out did not lower the match in general: over eight pairs of takes with the same layout, the match was lower without the title in four and higher in four. The 54%, the 1,000 tries and the eight pairs are from runs on private chord progressions; not reproducible from this repository.
-- **An instruction with the audio as a step of its own.** In the first version the agent had to check the file, then render it, then list what was missing. Four of the six fresh agents that opened it stopped after the check, with 3 to 5 items of the layout missing, no audio, and no word about either. The two whose message began with `$topliner` did every step. Three of the six picked the day's date as the seed and wrote to the same layout. Now one command checks, renders and writes the reply, and another picks the seed.
+- **An instruction with the audio as a step of its own.** In the first version the agent had to check the file, then render it, then list what was missing. Four of the six fresh agents that opened it stopped after the check, with 3 to 5 items of the layout missing, no audio, and no word about either. The two whose message began with `$topliner` did every step. Three of the six picked the day's date as the seed and wrote to the same layout. Now one command checks and renders, and another picks the seed.
+- **A reply written for the agent.** That command then printed a whole reply for the agent to send. Five fresh agents ran it to its end, and none sent the reply: each wrote its own note table, as the request asked, without the layout or what was missing. Three attached the MIDI file they had been asked to save and left out the MP3, one attached both, one neither. Two of the five got to the end by checking an unchanged file again until the count ran out. Now a version counts once, and the command prints four closing lines to put under whatever reply the user asked for. <!-- PENDING: how that went -->
 - **Straight runs up and down the scale.** Share of notes in runs of three or more neighbouring steps: 24%, 25% and 31% in the three corpora. For gpt-5.6-terra it was 28% without the book (35 melodies) and 29% with it (6). For Claude Fable 5.2 it was 33% without the book (6) and 43% with it (6). The book did not lower it. The agents' figures are from runs on private chord progressions; not reproducible from this repository. `comparison/table.py` prints the same measure for any round.
 - **A card without a gap.** "Same start, new ending" is as common in the agent's melodies (17%, from runs on private chord progressions; not reproducible from this repository) as in the songs (15% to 19%). It stays in the book so that the agent can see it needs no fixing.
 
@@ -156,7 +157,7 @@ Flute for the melody, electric piano for the chords, fingered bass: three instru
 | `skills/melody-book/SKILL.md` | what the agent is told |
 | `skills/melody-book/book/` | the book: `book.py`, 12 cards, 627 layouts, 17 kinds, and how they were measured |
 | `skills/melody-book/render.py`, `sounds/` | MIDI to audio |
-| `skills/melody-book/take.py` | the draw; and check, audio and reply in one command |
+| `skills/melody-book/take.py` | the draw; and check, audio and the reply's closing lines in one command |
 | `skills/melody-book/verdicts.py` | keeps and shows what you said about earlier melodies |
 | `skills/melody-book/songs.py`, `limits.json` | fetches the songs, and the copy check with its limits |
 | `rebuild/` | measures the book again from the corpora |

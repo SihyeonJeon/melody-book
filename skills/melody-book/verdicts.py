@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""What the listener said about earlier melodies, kept in the agent's workspace. Python 3 standard library only.
+"""What the user said about earlier melodies, kept in the agent's workspace. Python 3 standard library only.
 
   verdicts.py show                                                       every verdict so far, oldest first
-  verdicts.py add --take FOLDER --kind KIND --seed N --plan ID --words "what the listener said, word for word"
+  verdicts.py add --take FOLDER --kind KIND --seed N --plan ID --words "what the user said, word for word"
 
 The file is melody-book/verdicts.jsonl under the folder given with --workspace, or under the folder that holds skills/."""
 import argparse, datetime, json, os, sys
@@ -15,7 +15,7 @@ def show(path):
     if not os.path.exists(path): print('no verdicts yet'); return
     with open(path, encoding='utf8') as f:
         for l in f:
-            if l.strip(): v = json.loads(l); print(f'{v["date"]}  {v["take"]}  kind {v["kind"]}, seed {v["seed"]}, plan {v["plan"]}\n  the listener said: {v["words"]}')
+            if l.strip(): v = json.loads(l); print(f'{v["date"]}  {v["take"]}  kind {v["kind"]}, seed {v["seed"]}, plan {v["plan"]}\n  the user said: {v["words"]}')
 def main():
     A = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     A.add_argument('do', choices=['show', 'add'])

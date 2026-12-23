@@ -10,7 +10,7 @@ class Take(unittest.TestCase):
         with tempfile.TemporaryDirectory() as w:
             a, b = (run('draw', '--kind', 'rs200', '--workspace', w)[1] for _ in range(2)); s = re.search(r'seed (\d+)', a)[1]; self.assertNotEqual(s, re.search(r'seed (\d+)', b)[1])
             self.assertEqual(run('draw', '--kind', 'rs200', '--seed', s, '--workspace', w)[1], a); self.assertEqual(len(re.findall(r'^rs200-n\d+$', a, re.M)), 3); self.assertIn('no verdicts yet', a)
-            subprocess.run([sys.executable, '-B', SKILL + '/verdicts.py', 'add', '--take', 't', '--words', 'less busy', '--workspace', w], check=True, capture_output=True); self.assertIn('the listener said: less busy', run('draw', '--kind', 'rs200', '--workspace', w)[1])
+            subprocess.run([sys.executable, '-B', SKILL + '/verdicts.py', 'add', '--take', 't', '--words', 'less busy', '--workspace', w], check=True, capture_output=True); self.assertIn('the user said: less busy', run('draw', '--kind', 'rs200', '--workspace', w)[1])
         self.assertIn('The kinds: cantopop,', run('draw', '--kind', 'pop')[1])
     def test_a_given_seed_draws_what_the_book_draws(self):
         want = {('rs200', 1): ['rs200-n130', 'rs200-n010', 'rs200-n127'],
@@ -27,12 +27,18 @@ class Take(unittest.TestCase):
         old = book.check; book.check = lambda *a: print('5 notes\n\nPlan x (rules)\n  lines: 1 in the plan, 1 in the melody\n  line 1 starts at bar 1 beat 1: found; ends at bar 2 beat 1: not found\n    something new about it: not found\n  a whole new thing (within 1): found\n    not checked, give --chords')
         try: good, extra = take.items('f', 'x', 'C', 'C', 4)
         finally: book.check = old
-        self.assertEqual(good, [('line 1 starts at bar 1 beat 1', True), ('line 1 ends at bar 2 beat 1', False), ('line 1 something new about it', False), ('a whole new thing (within 1)', True)]); self.assertEqual(extra, '')
+        self.assertEqual(good, [('line 1 starts at bar 1 beat 1', True), ('line 1 has its last note start at bar 2 beat 1', False), ('line 1 something new about it', False), ('a whole new thing (within 1)', True)]); self.assertEqual(extra, '')
     def test_finish(self):
         with tempfile.TemporaryDirectory() as d:
-            f = d + '/melody.mid'; go = lambda: run('finish', f, '--kind', 'rs200', '--seed', '5', '--plan', PLAN, '--key', KEY, '--chords', CHORDS)[1]
-            midi.write(f, [(s + 4, l, p) for s, l, p in SCALE]); t = go(); self.assertIn('NOT FINISHED. Check 1 of 6', t); self.assertIn('Not found: line 1 starts at beat 4 of the bar before bar 1', t)
-            midi.write(f, [(s + 4, l, p) for s, l, p in FOLLOWS]); t = go(); self.assertIn('\nFINISHED.', t); self.assertNotIn('Not found', t); self.assertIn(f'\nMEDIA:{os.path.realpath(d)}/melody.mp3\n', t.replace(d, os.path.realpath(d)))
-            self.assertEqual(len(re.findall(r'^\| \d', t, re.M)), len(FOLLOWS)); self.assertIn('| 0 | 4 | G4 | 1 |', t); self.assertGreater(os.path.getsize(d + '/melody.mp3'), 100000)
+            f = d + '/melody.mid'; go = lambda: run('finish', f, '--kind', 'rs200', '--seed', '5', '--plan', PLAN, '--key', KEY, '--chords', CHORDS)[1]; put = lambda notes: midi.write(f, [(s + 4, l, p) for s, l, p in notes])
+            put(SCALE); t = go(); self.assertIn('Check 1 of 6. ', t); self.assertIn('Not found: line 1 starts at beat 4 of the bar before bar 1', t); self.assertIn('\nNOT FINISHED. Change the melody', t); self.assertNotIn('MEDIA:', t)
+            for _ in range(6): t = go()                     # the same file again and again is one version
+            self.assertIn('Check 1 of 6. ', t); self.assertIn('\nNOT FINISHED. This is the file of an earlier check, and a version counts once.', t)
+            put(FOLLOWS); t = go(); self.assertIn('Check 2 of 6. ', t); self.assertIn('\nFINISHED.', t); self.assertNotIn('Not found', t); self.assertEqual(len(re.findall(r'^\| \d', t, re.M)), len(FOLLOWS)); self.assertIn('| 0 | 4 | G4 | 1 |', t)
+            end = t.strip().split('\n')[-4:]; self.assertTrue(end[0].startswith(f'Kind rs200, seed 5, layout {PLAN}: ')); self.assertTrue(end[1].startswith('Copy check: ')); self.assertEqual(end[2:], [f'MEDIA:{os.path.abspath(d)}/melody.{x}' for x in ('mid', 'mp3')]); self.assertGreater(os.path.getsize(d + '/melody.mp3'), 100000)
             self.assertEqual([len(json.loads(l)['missing']) > 0 for l in open(d + '/checks.jsonl')], [True, False])
+    def test_after_six_versions_it_finishes_and_names_what_is_missing(self):
+        with tempfile.TemporaryDirectory() as d:
+            for k in range(6): midi.write(d + '/melody.mid', [(s + 4, l, p + k) for s, l, p in SCALE]); t = run('finish', d + '/melody.mid', '--kind', 'rs200', '--seed', '5', '--plan', PLAN, '--key', KEY, '--chords', CHORDS)[1]; self.assertEqual('MEDIA:' in t, k == 5); self.assertNotIn('\nFINISHED', t)
+        self.assertRegex(t, r'\nNO CHECKS LEFT, \d+ OF 13 ITEMS STILL MISSING\.'); self.assertIn('Not found: ', t.strip().split('\n')[-4])
 if __name__ == '__main__': unittest.main()

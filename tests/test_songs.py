@@ -1,4 +1,4 @@
-"""The copy check on made-up songs: a take that is its layout's own song is refused, another one passes, and without the songs the reply says so.
+"""The copy check on made-up songs: a take that is its layout's own song is refused and another one passes.
 
 MELODY_BOOK_SONGS=FOLDER, a folder in which `songs.py get` has run, adds the test that the public corpora give the shipped book. Needs mido, numpy, soundfile."""
 import gzip, json, os, random, subprocess, sys, tempfile, unittest
@@ -19,18 +19,16 @@ class Match(unittest.TestCase):
         for plan, p in P.items(): self.assertEqual(songs.limit(plan), .3 if p < .3 else .5 if p > .5 else p)
 class Refused(unittest.TestCase):
     """one made-up song in place of a corpus: it gets the id pop909-n001"""
-    def finish(self, notes, corpus=True):
+    def finish(self, notes):
         with tempfile.TemporaryDirectory() as d:
-            if corpus:
-                with gzip.open(d + '/songs.json.gz', 'wt') as f: json.dump([dict(id='x', body='pop909', notes=made_up(1), chords=[], key=[0, 'maj'], L=4, sections=[[0, 32, 'A8', None]], tempo=100)], f)
+            with gzip.open(d + '/songs.json.gz', 'wt') as f: json.dump([dict(id='x', body='pop909', notes=made_up(1), chords=[], key=[0, 'maj'], L=4, sections=[[0, 32, 'A8', None]], tempo=100)], f)
             midi.write(d + '/melody.mid', [(s + 4, l, p) for s, l, p in notes])
             t = subprocess.run([sys.executable, '-B', SKILL + '/take.py', 'finish', d + '/melody.mid', '--kind', 'pop909', '--seed', '1', '--plan', 'pop909-n001', '--key', 'C', '--chords', 'C | F | G | C | C | F | G | C'], capture_output=True, text=True, env={**os.environ, 'MELODY_BOOK_SONGS': d}); return t.stdout + t.stderr, os.path.exists(d + '/melody.mp3')
     def test_the_layouts_own_song(self):
         for up in (0, 12):                                  # as it is, and an octave higher
-            t, audio = self.finish([(s, l, p + up) for s, l, p in made_up(1)]); self.assertIn('meets 100% of the notes', t); self.assertIn('bars 1, 2, 3, 4, 5, 6, 7, 8.', t); self.assertIn('NOT FINISHED. Check 1 of 6. Write those bars anew', t); self.assertNotIn('MEDIA:', t); self.assertFalse(audio)
+            t, audio = self.finish([(s, l, p + up) for s, l, p in made_up(1)]); self.assertIn('meets 100% of the notes', t); self.assertIn('bars 1, 2, 3, 4, 5, 6, 7, 8.', t); self.assertIn('NOT FINISHED. Write those bars anew', t); self.assertNotIn('MEDIA:', t); self.assertFalse(audio)
     def test_another_melody(self):
-        t, audio = self.finish(made_up(2)); self.assertRegex(t, r'Copy check: the melody meets \d+% of the notes .* the limit for this layout is \d+%\. That is no proof'); self.assertIn('MEDIA:', t); self.assertTrue(audio)
-    def test_without_the_songs(self): t, audio = self.finish(made_up(1), False); self.assertIn('Copy check: not run, because the songs are missing on this machine.', t); self.assertTrue(audio)
+        t, _ = self.finish(made_up(2)); self.assertNotIn('Copy check', t); self.assertIn('NOT FINISHED. Change the melody so that it has the missing items', t)     # under the limit: only the layout is left to follow
     @unittest.skipUnless(os.environ.get('MELODY_BOOK_SONGS'), 'needs MELODY_BOOK_SONGS, a folder in which `songs.py get` has run')
     def test_the_corpora_give_the_shipped_book(self):
         import rebuild; r = rebuild.compare(os.environ['MELODY_BOOK_SONGS']); self.assertEqual(r['differs'], [])

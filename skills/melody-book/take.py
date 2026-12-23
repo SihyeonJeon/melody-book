@@ -5,20 +5,21 @@
 """One melody from layout to reply.
 
   uv run --no-project --script take.py draw --kind KIND [--seed N]
-        what the listener said about earlier melodies, a seed picked by chance unless one is given, and three layouts drawn with it
+        what the user said about earlier melodies, a seed picked by chance unless one is given, and three layouts drawn with it
   uv run --no-project --script take.py finish melody.mid --kind KIND --seed N --plan ID --key KEY --chords "Gm | Bb Am | ..." [--bar1 4]
         checks the file against the layout, compares it with the song the layout came from when
-        `songs.py get` has fetched the songs, renders it to melody.mp3 beside it, and prints the reply to send
+        `songs.py get` has fetched the songs, and says what to change. When nothing is missing, or after
+        six versions, it renders melody.mp3 beside the file and prints the lines that end the reply
 
-Each `finish` adds a line to checks.jsonl beside the MIDI file: what was found, what was missing, and the file's hash."""
+Each version of the file adds a line to checks.jsonl beside it: what was found, what was missing, and the file's hash."""
 import argparse, contextlib, hashlib, io, json, os, random, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.dont_write_bytecode = True; sys.path[:0] = [HERE, HERE + '/book']
 import book, songs, verdicts
-CHECKS = 6            # the first check and five revisions
+CHECKS = 6            # versions of one melody: the first and five revisions
 
 def draw(kind, seed, workspace):
     path = verdicts.place(workspace)
-    print('What the listener said about earlier melodies:'); verdicts.show(path) if path else print('no verdicts yet')
+    print('What the user said about earlier melodies:'); verdicts.show(path) if path else print('no verdicts yet')
     seed = random.SystemRandom().randrange(1, 10 ** 6) if seed is None else seed; print(f'\nKind {kind}, seed {seed}. Choose one of these three layouts.'); book.plan(kind, 3, seed, None)
 
 def items(path, plan, key, chords, bar1):
@@ -28,7 +29,7 @@ def items(path, plan, key, chords, bar1):
     rows = out.getvalue().split('\nPlan ')[1].split('\n')[2:]; good, extra = [], ''; line = ''
     for r in rows:
         m = re.match(r'  (line \d+) (starts at .*): (found|not found); (ends at .*): (found|not found)$', r)
-        if m: line = m[1]; good += [(f'{line} {m[2]}', m[3] == 'found'), (f'{line} {m[4]}', m[5] == 'found')]
+        if m: line = m[1]; good += [(f'{line} {m[2]}', m[3] == 'found'), (f'{line} {m[4]}'.replace('ends at', 'has its last note start at'), m[5] == 'found')]
         elif r.startswith('  returns the plan does not have: '): extra = r.split(': ', 1)[1]
         elif m := re.match(r'(\s+)(.*): (found|not found)$', r): good.append(((line + ' ' if len(m[1]) > 2 else '') + m[2], m[3] == 'found'))
     return good, extra
@@ -38,23 +39,25 @@ def finish(a):
     notes, tempo, given = render.read(a.file); good, extra = items(a.file, a.plan, a.key, a.chords, a.bar1); missing = [t for t, ok in good if not ok]
     copy = songs.own(songs.FOLDER, a.file, a.key, a.plan, a.bar1); over = bool(copy and copy['over'])
     log = os.path.join(os.path.dirname(os.path.abspath(a.file)), 'checks.jsonl'); before = [json.loads(l) for l in open(log, encoding='utf8')] if os.path.exists(log) else []
-    sha = hashlib.sha256(open(a.file, 'rb').read()).hexdigest(); run = sum(x['plan'] == a.plan and x['seed'] == a.seed for x in before) + 1
-    with open(log, 'a', encoding='utf8') as f: f.write(json.dumps(dict(run=run, kind=a.kind, seed=a.seed, plan=a.plan, items=len(good), missing=missing, returns_not_in_plan=extra, match_with_its_song=copy and round(copy['match'], 3), limit=copy and copy['limit'], sha256=sha)) + '\n')
-    f, mode = book.key(a.key); f = f if mode == 'maj' else (f + 3) % 12; names = 'C Db D Eb E F Gb G Ab A Bb B'.split() if f in (1, 3, 5, 8, 10) else 'C C# D D# E F F# G G# A A# B'.split()
-    say = f'{len(good) - len(missing)} of {len(good)} items of the layout found.' + (' Not found: ' + '; '.join(missing) + '.' if missing else '') + (f' Bars that come back although the layout has none there: {extra}.' if extra else '')
-    if over:
-        bars = ', '.join(map(str, copy['bars'])); print(f"{say}\n\nCopy check: the melody meets {copy['match']:.0%} of the notes of the song its layout came from. The limit for this layout is {copy['limit']:.0%}. The shared notes stand in bars {bars}.")
-        print(f'NOT FINISHED. Check {run} of {CHECKS}. ' + ('Write those bars anew, with other pitches or other places inside the line, and run this command again before you reply.' if run < CHECKS else 'Leave this melody: draw again with `take.py draw` and write another one before you reply.')); return
+    before = [x for x in before if x['plan'] == a.plan and x['seed'] == a.seed]; sha = hashlib.sha256(open(a.file, 'rb').read()).hexdigest(); seen = next((x['run'] for x in before if x['sha256'] == sha), None); run = seen or len(before) + 1; done = max(len(before), run)
+    if not seen:
+        with open(log, 'a', encoding='utf8') as f: f.write(json.dumps(dict(run=run, kind=a.kind, seed=a.seed, plan=a.plan, items=len(good), missing=missing, returns_not_in_plan=extra, match_with_its_song=copy and round(copy['match'], 3), limit=copy and copy['limit'], sha256=sha)) + '\n')
+    found = f'{len(good) - len(missing)} of {len(good)} items of the layout found.' + (' Not found: ' + '; '.join(missing) + '.' if missing else '') + (f' Bars that come back although the layout has none there: {extra}.' if extra else ''); print(f'Check {run} of {CHECKS}. {found}')
+    if over: print(f"Copy check: the melody meets {copy['match']:.0%} of the notes of the song its layout came from. The limit for this layout is {copy['limit']:.0%}. The shared notes stand in bars {', '.join(map(str, copy['bars']))}.")
+    if over and done >= CHECKS: print('NOT FINISHED. Leave this melody: draw again with `take.py draw` and write another one before you reply.'); return
+    if (over or missing) and done < CHECKS:
+        print('NOT FINISHED. ' + ('This is the file of an earlier check, and a version counts once. ' if seen else '') + ('Write those bars anew, with other pitches or other places inside the line' if over else 'Change the melody so that it has the missing items') + ', and run this command again before you reply.'); return
     mp3 = os.path.splitext(os.path.abspath(a.file))[0] + '.mp3'; out = io.StringIO()
     with contextlib.redirect_stdout(out): render.main([a.file, mp3, '--chords', a.chords, '--bar1', str(a.bar1)])
     print(out.getvalue().split('\n')[0]); early = sum(y[0] < x[1] - 1e-6 for x, y in zip(notes, notes[1:]))
     if early: print(f'{early} notes start before the one before them has ended; a melody is one line')
-    say += '\n' + (f"Copy check: the melody meets {copy['match']:.0%} of the notes of the song its layout came from, by place and scale step; the limit for this layout is {copy['limit']:.0%}. That is no proof that nothing was borrowed." if copy else 'Copy check: not run, because the songs are missing on this machine. The README says how to fetch them.')
-    print(f'\nREPLY\nKind {a.kind}, seed {a.seed}, layout {a.plan}. {say}\n\n| Bar | Beat | Pitch | Length in beats |\n|---|---|---|---|')
+    f, mode = book.key(a.key); f = f if mode == 'maj' else (f + 3) % 12; names = 'C Db D Eb E F Gb G Ab A Bb B'.split() if f in (1, 3, 5, 8, 10) else 'C C# D D# E F F# G G# A A# B'.split()
+    print('\nThe notes in the file:\n\n| Bar | Beat | Pitch | Length in beats |\n|---|---|---|---|')
     for s, e, p in notes: b = s - a.bar1 + 1e-6; print(f'| {int(b // 4) + 1} | {round(b % 4 + 1, 2):g} | {names[p % 12]}{p // 12 - 1} | {round(e - s, 2):g} |')
-    print(f'\nMEDIA:{mp3}\nEND OF REPLY\n')
-    if missing and run < CHECKS: print(f'NOT FINISHED. Check {run} of {CHECKS}: {len(missing)} item' + 's' * (len(missing) > 1) + ' of the layout not found. Change the melody and run this command again before you reply.')
-    else: print('FINISHED. Send the reply above with its MEDIA line on a line by itself; that line attaches the audio. You can add words of your own.')
+    print(f'\n{"NO CHECKS LEFT, " + str(len(missing)) + " OF " + str(len(good)) + " ITEMS STILL MISSING" if missing else "FINISHED"}. Write the reply in the form the user asked for, and end it with the four lines below, copied as they are. The last two send the MIDI file and the audio to the user; without them they get neither.\n')
+    print(f'Kind {a.kind}, seed {a.seed}, layout {a.plan}: {found}')
+    print(f"Copy check: {copy['match']:.0%} of the notes of the layout's own song are met, by place and scale step; the limit is {copy['limit']:.0%}. That is no proof that nothing was borrowed." if copy else 'Copy check: not run, because the songs are missing on this machine. The README says how to fetch them.')
+    print(f'MEDIA:{os.path.abspath(a.file)}\nMEDIA:{mp3}')
 
 if __name__ == '__main__':
     A = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); A.add_argument('do', choices=['draw', 'finish']); A.add_argument('file', nargs='?')

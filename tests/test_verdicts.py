@@ -1,4 +1,4 @@
-"""The listener's words: kept as written, read back by a later run. Standard library only."""
+"""The user's words: kept as written, read back by a later run. Standard library only."""
 import os, shutil, subprocess, sys, tempfile, unittest
 SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/skills/melody-book'
 class Verdicts(unittest.TestCase):
@@ -9,7 +9,7 @@ class Verdicts(unittest.TestCase):
             run = lambda *a: subprocess.run([sys.executable, '-B', s + '/verdicts.py', *a], capture_output=True, text=True, encoding='utf8')
             self.assertEqual(run('show').stdout, 'no verdicts yet\n')
             self.assertEqual(run('add', '--take', 'song-1', '--kind', 'rs200', '--seed', '5', '--plan', 'rs200-n144', '--words', words).returncode, 0)
-            shutil.rmtree(s); put(); t = run('show').stdout; self.assertIn('the listener said: ' + words, t); self.assertIn('song-1  kind rs200, seed 5, plan rs200-n144', t)
+            shutil.rmtree(s); put(); t = run('show').stdout; self.assertIn('the user said: ' + words, t); self.assertIn('song-1  kind rs200, seed 5, plan rs200-n144', t)
     def test_nothing_is_kept_without_words(self):
         with tempfile.TemporaryDirectory() as w: self.assertNotEqual(subprocess.run([sys.executable, '-B', SKILL + '/verdicts.py', 'add', '--take', 'x', '--workspace', w], capture_output=True).returncode, 0); self.assertEqual(os.listdir(w), [])
 if __name__ == '__main__': unittest.main()
