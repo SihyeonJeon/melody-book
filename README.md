@@ -30,7 +30,7 @@ rs200-n144
 | Whether the melody comes too near the song its layout was taken from | the copy check in `take.py finish`, once you have fetched the songs (below) |
 | Whether the melody is any good | you |
 
-The agent writes at most six versions of a melody, changing what the check could not find, and the reply says what is still missing. `checks.jsonl` beside each melody keeps one line per version with the hash of the file. It is told not to grade its own melody.
+The agent has at most six versions. After the sixth, the audio is made even if items are missing, and the reply names them. <!-- PENDING: how many runs of the comparison end that way, for each version of the book --> `checks.jsonl` beside each melody keeps one line per version with the hash of the file. The agent is told not to grade its own melody.
 
 ## What it keeps between sessions
 
