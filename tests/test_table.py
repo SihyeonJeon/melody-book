@@ -11,7 +11,7 @@ class Table(unittest.TestCase):
             for c in 'AB':
                 midi.write(f'{d}/{c}p.mid', SCALE); midi.write(f'{d}/{c}s.mid', [(s + 4, l, p) for s, l, p in FOLLOWS]); rows += [f'm,{c},plain,1,0,,{c}p.mid', f'm,{c},skill,1,4,{PLAN},{c}s.mid']
             open(d + '/bad.mid', 'wb').write(b'MThd broken'); rows.append('m,B,plain,2,0,,bad.mid'); open(d + '/takes.csv', 'w').write('\n'.join(rows) + '\n'); t = table.table(d, True)
-        for line in ('2 chord sequences, 5 takes.', '| takes read | 2 of 3 | 2 of 2 |', '| Stop at the middle | 0 of 2 | 2 of 2 |', '| takes with every item found | 2 of 2 |', '| items found | 26 of 26 |', '| Stop at the middle | 2 of 2 | 0 of 2 | 0 of 2 | 0 of 2 |', '- bad.mid: cannot be read'): self.assertIn(line, t)
+        for line in ('2 chord sequences, 5 takes.', '| takes read | 2 of 3 | 2 of 2 |', '| Stop at the middle | 0 of 2 | 2 of 2 |', '| takes with every item found | 2 of 2 |', '| items found | 38 of 38 |', '| Stop at the middle | 2 of 2 | 0 of 2 | 0 of 2 | 0 of 2 |', '- bad.mid: cannot be read'): self.assertIn(line, t)
     @unittest.skipUnless(subprocess.run(['git', '-C', HERE, 'rev-parse', '-q', '--verify', 'book-c'], capture_output=True).returncode == 0, 'needs a git clone with the tags')
     def test_each_side_is_checked_with_the_book_it_wrote_from(self):
         with tempfile.TemporaryDirectory() as d:
