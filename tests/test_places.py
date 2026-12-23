@@ -9,11 +9,14 @@ class Places(unittest.TestCase):
     def test_relations_counted_by_hand(self):
         # one line over C, beats 1 to 6: c d e e | g, and an f half a beat later: one of five moves stays, 5 of 6 notes on a beat, e twice, c d e is a run, d and f outside C
         s = book.Section([(0, 60), (1, 62), (2, 64), (3, 64), (4, 67), (5.5, 65)], 8, book.chords('C | C | C | C | C | C | C | C'), book.key('C')); r, share = places.relations(s)
-        for got, want in zip(r.values(), (1 / 5, 5 / 6, 2 / 6, 3 / 6, 2 / 6, 1, 0, 1 / 3, 3 / 4)): self.assertAlmostEqual(got, want)
-        self.assertEqual((len(s.lines), share), (1, 1)); r, share = places.relations(book.Section([(i, 60) for i in range(6)], 8, (), book.key('C'))); self.assertEqual((set(r), share), ({*places.MAIN, places.MOVES[0], places.MOVES[2], places.LINES}, 0))
+        for got, want in zip(r.values(), (1 / 5, 5 / 6, 2 / 6, 3 / 6, 2 / 6, 1)): self.assertAlmostEqual(got, want)
+        # the later rows of the same line: moves +1 +1 0 +2 -1; d goes one step on; rows without anything to count are left out
+        later = (0, 1 / 3, 3 / 4, 0, 3 / 4, 1, 0, 1 / 2, 1 / 3, None, 1 / 6, 1 / 6, 2 / 6, 1 / 6, 1 / 6, 0, 0, 5, 1 / 5, 1, 1 / 4, 0, 0, 2 / 6, 1); names = places.rows.MOVES + places.rows.FIGURES + places.rows.SILENT; self.assertEqual((len(names), len(later)), (25, 25))
+        for name, want in zip(names, later): self.assertEqual(name in r, want is not None, name); self.assertAlmostEqual(r.get(name, 0), want or 0, msg=name)
+        self.assertEqual((len(s.lines), share), (1, 1)); r, share = places.relations(book.Section([(i, 60) for i in range(6)], 8, (), book.key('C'))); self.assertEqual(share, 0); self.assertTrue({*places.MAIN, places.LINES} <= set(r)); self.assertFalse({*places.CHORD, places.rows.FIGURES[2], *places.rows.SILENT[12:17]} & set(r))
     def test_runs_and_turns_counted_by_hand(self):
         # up up up, stay, up up, down down down down: 3 + 4 of 10 moves in runs, 1 of 8 changes turns back; waits 1 1 1 1 2 1 1 1 1 1: 7 of 9 equal
-        got = [sum(map(bool, x)) / len(x) for x in places.moves(list(zip((0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11), (60, 62, 67, 69, 69, 71, 72, 71, 64, 62, 60))))]
+        got = [x for x in places.rows.moves(list(zip((0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11), (60, 62, 67, 69, 69, 71, 72, 71, 64, 62, 60))))]
         for a, b in zip(got, (7 / 10, 1 / 8, 7 / 9)): self.assertAlmostEqual(a, b)
     def test_place_and_flip(self):
         self.assertEqual([places.place(v, [1, 2, 2, 3]) for v in (0, 1, 2, 3, 4)], [0, .125, .5, .875, 1])

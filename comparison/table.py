@@ -5,7 +5,8 @@
 
 A round is a folder with
   cells.json   {"cells": [{"id", "key", "chords", "tempo", "kind"}...]}; optional "books": {side: tag}, for a side whose layouts
-               came from the book at another tag of this repository; optional "tests" for places.py: [side, side, rows]
+               came from the book at another tag of this repository; optional "shown": {side: words}, for a figure of the layout
+               that side prints and leaves out of its items; optional "tests" for places.py: [side, side, rows]
                for each comparison, rows 0 for the four main ones, 1 for the two chord rows as well, or a list of names
   takes.csv    writer,cell,side,run,bar1,plan,file     side is "plain" or a name for a version of the skill; plan is empty for
                the plain side; bar1 = beats of the file before bar 1; file is empty when the run left none. More columns may
@@ -27,8 +28,17 @@ def book_at(tag, folder):
     """the book of another tag, taken out of the repository's history into folder"""
     p = subprocess.run(['git', '-C', os.path.dirname(HERE), 'archive', tag, 'skills/melody-book/book'], capture_output=True)
     if p.returncode: sys.exit(f'the book at tag {tag} is needed; run this inside a git clone that has the tags')
-    with tarfile.open(fileobj=io.BytesIO(p.stdout)) as t: t.extractall(folder)
+    with tarfile.open(fileobj=io.BytesIO(p.stdout)) as t: t.extractall(folder, **({'filter': 'data'} if hasattr(tarfile, 'data_filter') else {}))
     return load_book(os.path.join(folder, 'skills', 'melody-book', 'book'))
+
+def limits_at(tag):
+    """{layout: the match that 99 in 100 random melodies stayed at} of another tag, or of the files as they are now"""
+    path = 'skills/melody-book/limits.json'
+    if tag is None:
+        with open(os.path.join(os.path.dirname(HERE), path), encoding='utf8') as f: return json.load(f)['p99']
+    p = subprocess.run(['git', '-C', os.path.dirname(HERE), 'show', f'{tag}:{path}'], capture_output=True)
+    if p.returncode: sys.exit(f'the limits at tag {tag} are needed; run this inside a git clone that has the tags')
+    return json.loads(p.stdout)['p99']
 
 def read(folder):
     """(cells.json, its cells by id, the sides in the order of takes.csv, the takes)"""
@@ -76,15 +86,15 @@ def checked(book, *a):
     with contextlib.redirect_stdout(out): book.check(*a)
     return out.getvalue()
 
-def measure(book, path, cell, bar1, plan, mine=None):
-    """what book.py check says about one file, as data; {'error': text} when it is left out. mine: the book its layout came from"""
+def measure(book, path, cell, bar1, plan, mine=None, shown=None):
+    """what book.py check says about one file, as data; {'error': text} when it is left out. mine: the book its layout came from; shown: the words of a figure that side prints without counting it"""
     why, n = broken(book, path, bar1)
     if why: return {'error': why}
     text = checked(book, path, None, cell['key'], cell['chords'], bar1)
     r = {'straight': runs(book.Section(n, 8, (), book.key(cell['key']))), 'notes': int(re.match(r'(\d+) notes', text)[1]), 'lines': int(re.search(r'notes, (\d+) line', text)[1])}
     r['cards'] = {n: v for n, v in re.findall(rf'^  (.+): (found|not found|{NONE})$', text, re.M)}
     if plan:
-        tail = checked(mine or book, path, plan, cell['key'], cell['chords'], bar1).partition('\nPlan ')[2]; rows = tail.split('\n')[1:]
+        tail = checked(mine or book, path, plan, cell['key'], cell['chords'], bar1).partition('\nPlan ')[2]; rows = [x for x in tail.split('\n')[1:] if not (shown and shown in x)]
         r['plan_lines'] = int(re.search(r'lines: (\d+) in the plan', tail)[1])
         r['items'] = [v for row in rows for v in re.findall(r': (found|not found)(?=;|$)', row)]
         r['missing'] = [row.strip() for row in rows if 'not found' in row]
@@ -113,7 +123,7 @@ def table(folder, each=False):
     with open(os.path.join(SKILL_BOOK, 'cards.json'), encoding='utf8') as f: rates = {c['name']: c['rates'] for G in json.load(f)['findings'] for c in G['cards']}; names = list(rates)
     with tempfile.TemporaryDirectory() as d:
         for side, tag in J.get('books', {}).items(): books[side] = book_at(tag, os.path.join(d, tag))
-        for t in T: t.update(measure(book, t['file'] and os.path.join(folder, t['file']), cells[t['cell']], float(t['bar1'] or 0), t['plan'], books.get(t['side'])))
+        for t in T: t.update(measure(book, t['file'] and os.path.join(folder, t['file']), cells[t['cell']], float(t['bar1'] or 0), t['plan'], books.get(t['side']), J.get('shown', {}).get(t['side'])))
     G = collections.defaultdict(list)
     for t in T: G[t['writer'], t['side']].append(t)
     good = {k: [t for t in v if 'error' not in t] for k, v in G.items()}
