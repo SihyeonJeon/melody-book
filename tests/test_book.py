@@ -41,9 +41,9 @@ class Files(unittest.TestCase):
     def test_a_layout_has_places_and_nothing_else(self):
         for p in json.load(open(BOOK + '/plans.json'))['plans']:
             self.assertEqual(set(p), {'id', 'kinds', 'section', 'list', 'lines', 'returns', 'top', 'last_bar', 'credit'}); self.assertRegex(p['id'], r'^(rs200|pop909|cantopop)-n\d{3}$'); self.assertEqual(set(p['top']), {'at', 'reached', 'times'})
-    @unittest.skipUnless(os.environ.get('TOPLINER_NAMES'), 'TOPLINER_NAMES is not set (a private list of the songs; it is not in this repository)')
+    @unittest.skipUnless(os.environ.get('TOPLINER_NAMES'), 'needs TOPLINER_NAMES, a private list of the songs kept outside this repository')
     def test_no_file_names_a_song(self):
-        """TOPLINER_NAMES: JSON files with title and artist, separated by colons. Data files: any case. Text and code: titles of two words or more and artists, as written."""
+        """TOPLINER_NAMES: JSON files with title and artist, separated by colons. One-word names count when a data value is exactly that word."""
         names = set()
         for f in os.environ['TOPLINER_NAMES'].split(':'):
             for n in json.load(open(f)):
@@ -55,7 +55,9 @@ class Files(unittest.TestCase):
             except UnicodeDecodeError: t = open(f'{ROOT}/{f}', 'rb').read().decode('latin1')
             data = f.endswith('.json') or f.endswith('.csv'); seen += 1; low = t.lower()
             for n in names:
-                if not data and ' ' not in n and n.isascii(): continue
+                if ' ' not in n and n.isascii():                   # a one-word title is an English word too: only a whole data value counts
+                    if data and f'"{n.lower()}"' in low: bad.append((f, n))
+                    continue
                 if n.lower() in low and re.search(r'(?<![A-Za-z])' + re.escape(n) + r'(?![A-Za-z])', t, re.I if data else 0): bad.append((f, n))
         self.assertGreater(seen, 10); self.assertEqual(bad, [])
 if __name__ == '__main__': unittest.main()

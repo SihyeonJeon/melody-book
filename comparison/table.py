@@ -68,7 +68,7 @@ def table(folder, each=False):
         row('takes with every item found', *[of(S[k], lambda t: not t['missing']) for k in skill])
         row('items found', *[(lambda v: f'{v.count("found")} of {len(v)}')([x for t in S[k] for x in t['items']]) for k in skill])
         row('takes with as many lines as the layout', *[of(S[k], lambda t: t['lines'] == t['plan_lines']) for k in skill])
-        row('takes where a bar comes back that the layout does not bring back', *[of(S[k], lambda t: bool(t['extra'])) for k in skill])
+        row('takes with a returning bar the layout lacks', *[of(S[k], lambda t: bool(t['extra'])) for k in skill])
     for w in sorted({w for w, _ in cols}):
         a, b = ({c: [t for t in good.get((w, s), []) if t['cell'] == c] for c in cells} for s in ('plain', 'skill'))
         pairs = [(a[c][0], b[c][0]) for c in cells if a[c] and b[c]]

@@ -1,0 +1,122 @@
+# Topliner
+
+An OpenClaw skill that gives an agent a reference book for writing melodies. You send chords, a key and a tempo. The agent reads what 8-bar sung sections of 561 known songs do, draws three layouts taken from those songs, writes a melody to one of them as a MIDI file, has a script check the file, and answers with audio you can play.
+
+A layout says where the lines of a sung section start and stop, which bars come back, where the highest note falls and how it is reached. It has no pitches and names no song.
+
+```text
+rs200-n144
+  verse, 8 bars of 4. Rolling Stone's 500 greatest songs, 2004.
+  line 1: starts at beat 4 of the bar before bar 1, last note at bar 2 beat 1
+  line 2: starts at bar 2 beat 4, last note at bar 4 beat 1
+  line 3: starts at bar 4 beat 4, last note at bar 6 beat 1
+  line 4: starts at bar 6 beat 3, last note at bar 6 beat 4
+  bar 4 brings back bar 2: places and pitches
+  bar 5 brings back bar 3: places and pitches
+  highest note: first at bar 2 beat 1, reached by a smaller move up, sung 4 times
+  last bar: no note
+```
+
+## Who judges what
+
+| Step | Done by |
+|---|---|
+| Choosing a kind of song and one of three layouts, writing the notes | the agent |
+| Drawing the layouts | `book.py plan`, from a kind and a seed: the same two draw the same three |
+| Saying whether the file has the lines, returns and highest note of its layout | `book.py check`, which reads the MIDI file. No model is asked |
+| Instruments, level and mix | `render.py`, fixed |
+| Whether the melody is any good | you |
+
+The agent revises at most five times, on what the check could not find, and tells you what is still missing. It is told not to grade its own melody.
+
+## Install
+
+You need [OpenClaw](https://docs.openclaw.ai) with a model set up, `python3`, and [uv](https://docs.astral.sh/uv/). Clone first, then install the folder that holds `SKILL.md`:
+
+```bash
+git clone <PENDING: repository address>
+cd topliner
+openclaw skills install ./skills/topliner
+openclaw skills info topliner
+```
+
+The last command should say `✓ Ready` with `✓ python3, ✓ uv`. If it says `✗ uv` although uv is installed, uv is in a folder the OpenClaw Gateway has no PATH entry for. This happens on Linux with uv's own installer, which uses `~/.local/bin`; a link in `/usr/local/bin` solves it. The first run downloads mido, numpy and soundfile from PyPI.
+
+Then ask, in any chat with your agent:
+
+> Write a melody over Gm | Gm | Am | Am | Gm | Gm | Bb Am | Gm C in F major at 101 BPM, 8 bars, and send me the audio.
+
+The book covers 8-bar sections in 4/4.
+
+## Try the parts without an agent
+
+```bash
+B=skills/topliner
+python3 $B/book/book.py kinds
+python3 $B/book/book.py cards --kind rs200/verse
+python3 $B/book/book.py plan --kind rs200 --n 3 --seed 5
+python3 $B/book/book.py check melody.mid --plan rs200-n144 --key F --chords "Gm | Gm | Am | Am | Gm | Gm | Bb Am | Gm C" --bar1 4
+uv run --no-project --script $B/render.py melody.mid melody.mp3 --chords "Gm | Gm | Am | Am | Gm | Gm | Bb Am | Gm C" --bar1 4
+./check.sh        # every test
+```
+
+## The gap the book is built on
+
+Without the skill, `openai/gpt-5.6-terra` in OpenClaw 2026.12.18 (thinking medium) wrote 36 melodies from chords, tempo and key alone, twelve over each of three chord sequences. One file could not be read. The table sets the other 35 beside one sung section per song from three corpora.
+
+| Share that shows it | Rolling Stone corpus, 99 songs | POP909, 403 songs | Cantopop corpus, 59 songs | Agent, 35 melodies |
+|---|---|---|---|---|
+| A line stops and a new one starts at the middle | 66% | 83% | 76% | 14% |
+| The last bar is left open | 51% | 73% | 59% | 0% |
+| The melody starts before bar 1 | 35% | 35% | 49% | 0% |
+| Most lines start inside the bar | 53% | 30% | 34% | 3% |
+| Most lines open with the same pitch twice | 39% | 34% | 31% | 0% |
+| Bars 5 to 8 copy the rhythm of bars 1 to 4 with other pitches | 8% | 24% | 25% | 83% |
+| Bar 4 ends away from the keynote, bar 8 on it | 20% | 35% | 22% | 83% |
+
+The book has twelve such cards; these are seven. `book.py cards` prints all of them with their definitions, the rate in each kind of song, and the rate after the same bars are shuffled. Two cards show no gap to the agent in any corpus, and one shows it in the Rolling Stone corpus only.
+
+The agent's 35 files stay out of this repository because their chord sequences are private. The plain side of the comparison below can be recomputed.
+
+## With the skill and without it
+
+<!-- PENDING: comparison over 30 chord sequences. The table comes from: python3 comparison/table.py comparison/ROUND -->
+
+**PENDING.** 30 chord sequences were drawn by seed from the chord annotations of the Rolling Stone corpus and POP909, before any melody over them was written. Each goes once to the plain agent and once to the same agent with this skill installed. `comparison/table.py` prints the table from the MIDI files.
+
+## What did not work, or did not separate
+
+- **A layout that named its song.** An early version printed each layout's title and artist. One melody written to such a layout met 54% of that song's notes in place and scale step. Melodies written at random to the same layout met 15% at the median and 38% at most, in 1,000 tries. The titles were taken out for that reason. Taking them out did not lower the match in general: over eight pairs of takes with the same layout, the match was lower without the title in four and higher in four.
+- **Straight runs up and down the scale.** Share of notes in runs of three or more neighbouring steps: 24%, 25% and 31% in the three corpora. For gpt-5.6-terra it was 28% without the book (35 melodies) and 29% with it (6). For Claude Fable 5.2 it was 33% without the book (6) and 43% with it (6). The book did not lower it.
+- **A card without a gap.** "Same start, new ending" is as common in the agent's melodies (17%) as in the songs (15% to 19%). It stays in the book so that the agent can see it needs no fixing.
+
+## What it costs
+
+- The book, the check and the renderer run on your machine. They need no key, account or paid service.
+- The model is the one your OpenClaw uses, at its price. <!-- PENDING: time and tokens per melody from the comparison runs --> **PENDING:** time and tokens for one melody.
+- The skill folder is 2.2 MB. The renderer made 19 seconds of audio in 9 seconds on a busy 8-core server.
+
+## What the numbers say, and what they leave open
+
+- They describe how sung sections of 561 songs differ from the melodies this agent writes by default. They say nothing about what makes a song succeed.
+- A layout found in a file means the file has those places. No card and no layout has been judged by ear.
+- The songs are in English, Mandarin and Cantonese, from the 1940s to 2020. The book has no Japanese, Korean or recent chart songs.
+- The check compares a melody with its layout, not with the songs. A melody that passes can still resemble one.
+
+## Sound
+
+Flute for the melody, electric piano for the chords, fingered bass: three instruments cut from FluidR3, played by `render.py`. The target is -16 LUFS with the melody 6 LU above the backing. Four test files, measured with ffmpeg's `ebur128`, came to -16.0 (WAV) and -16.2 to -16.3 LUFS (MP3). From the MIDI file it takes pitches, starts, lengths and tempo, and leaves instruments and velocities.
+
+## Files
+
+| | |
+|---|---|
+| `skills/topliner/SKILL.md` | what the agent is told |
+| `skills/topliner/book/` | the book: `book.py`, 12 cards, 627 layouts, 17 kinds, and how they were measured |
+| `skills/topliner/render.py`, `sounds/` | MIDI to audio |
+| `comparison/` | the table script and the takes |
+| `tests/`, `check.sh` | tests |
+
+## Credits and licences
+
+Code: MIT. Cards and layouts: CC BY 4.0. They were measured from the Rolling Stone corpus (Trevor de Clercq and David Temperley, CC BY 4.0), A Corpus of Cantonese Popular Music (Jason Yin Hei Lee, CC BY 4.0) and POP909 with its section labels and POP909-CL chords (MIT). Sounds: FluidR3 by Frank Wen (MIT). Full credits, changes and licence texts: [NOTICE.md](NOTICE.md).
