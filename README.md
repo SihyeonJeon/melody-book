@@ -29,6 +29,12 @@ rs200-n144
 
 The agent revises at most five times, on what the check could not find, and tells you what is still missing. It is told not to grade its own melody.
 
+## What it keeps between sessions
+
+When you say what you think of a melody, the agent adds a line to `topliner/verdicts.jsonl` in its workspace: the date, the take, the kind, seed and layout, and your words as you wrote them. It reads that file before the next melody. OpenClaw starts each session with what is saved on disk, and a reinstall overwrites the skill's own folder, so the file sits beside `skills/`. You can read it, edit it or delete it.
+
+If your agent runs in an OpenClaw sandbox with `workspaceAccess` at `none`, the default there, the file is in the sandbox's workspace and not in the one on your machine. OpenClaw's sandbox settings also list pruning after 24 idle hours or 7 days. What happens to the file then is untested.
+
 ## Install
 
 You need [OpenClaw](https://docs.openclaw.ai) with a model set up, `python3`, and [uv](https://docs.astral.sh/uv/). Clone first, then install the folder that holds `SKILL.md`:
@@ -114,6 +120,7 @@ Flute for the melody, electric piano for the chords, fingered bass: three instru
 | `skills/topliner/SKILL.md` | what the agent is told |
 | `skills/topliner/book/` | the book: `book.py`, 12 cards, 627 layouts, 17 kinds, and how they were measured |
 | `skills/topliner/render.py`, `sounds/` | MIDI to audio |
+| `skills/topliner/verdicts.py` | keeps and shows what you said about earlier melodies |
 | `comparison/` | the table script and the takes |
 | `tests/`, `check.sh` | tests |
 

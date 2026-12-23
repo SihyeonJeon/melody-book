@@ -28,6 +28,8 @@ This skill holds a book: counts from 8-bar sung sections of 561 known songs, the
 
 You need chords, a key and a tempo. Take them from the user's message. Where one is missing, choose it and say in your reply what you chose.
 
+Before you start, read what the listener said about earlier melodies: `python3 {baseDir}/verdicts.py show`.
+
 Work in this order, in a new folder of the workspace.
 
 1. Choose the kind in the book that is nearest to the request and read its cards: `python3 {baseDir}/book/book.py cards --kind KIND`. They say what the songs of that kind do and where, and what the agent's own melodies do instead. They are counts, not rules: no song shows every card.
@@ -39,5 +41,7 @@ Work in this order, in a new folder of the workspace.
 6. Answer with the audio attached. In your final reply, name the kind, the seed and the plan you used, say which items of the plan the last check did not find, if any, and list the notes (bar, beat, pitch, length in beats), counting bar 1 as the first full bar. End the reply with the `MEDIA:` line the renderer printed, on a line by itself; that line attaches the file, and no message tool is needed.
 
 For scale, two published measurements of recent chart songs: the top ten of Japan's yearly charts, 2009 to 2022, average 5.6 notes a bar (Mori 2025, Cognitive Studies 32(3)); the top five of the US year-end chart from 2000 on, 6.3 notes a bar (Hamilton and Pearce 2024, Scientific Reports 14:14749).
+
+When the user says what they think of a melody, keep their words as they wrote them: `python3 {baseDir}/verdicts.py add --take FOLDER --kind KIND --seed N --plan ID --words "THEIR WORDS"`.
 
 When the user asks for a change to a melody you wrote, keep its plan, change what they asked for, and go on from step 4. When they ask for another take, go back to step 2 with a new seed.
