@@ -12,7 +12,7 @@ What 8-bar sung sections of 561 songs do, and at which place, beside what the ag
 ## Files
 
 - `book.py`: the commands, and the test behind each card.
-- `cards.json`: 12 cards with their rates in each kind of song.
+- `cards.json`: 20 cards, 12 about lines and bars and 8 about notes, with their rates in each kind of song.
 - `plans.json`: 627 layouts, one per song and section.
 - `kinds.json`: the kinds, with the number of songs in each.
 - `SHA256SUMS`: hashes of the files above.
@@ -22,19 +22,50 @@ What 8-bar sung sections of 561 songs do, and at which place, beside what the ag
 - One sung section of 8 bars of 4 beats per song: 99 songs from RS200, 403 from POP909, 59 from the Cantopop corpus. Songs in 12/8 are left out. In 30 Cantopop songs written in 2/4, two written bars count as one.
 - RS200 has no note lengths, so a stop is measured from one note start to the next in every corpus. Checked against the phrase marks in the Cantopop corpus: 85% of the stops stand at a mark, and 47% of the marks have a stop.
 - The agent's side is 35 melodies over three chord sequences.
-- p values are not corrected for the number of comparisons, except in "Gap to the stock agent", where p must be under .05/12.
+- p values are not corrected for the number of comparisons, except in "Gap to the stock agent", where p must be under .05/12 for the first twelve cards and .05/20 for the note cards.
+- The note cards were chosen from 12 that were counted; the thresholds were set after the agent's melodies had been counted. They say how much, and the place in the section is left open: with the bars in another order the rates stay close.
+- A note counts as inside the chord when it belongs to the triad. Moves are counted inside lines only.
 - Nothing in the cards has been judged by ear.
 
-## What a plan leaves out, and how that was tested
+## What a plan says, and what it leaves out
 
-A plan names no song. It has no pitches, no intervals in order, no words and no note counts. Line starts are given to the half beat, last notes to the beat.
+- Places: where each line starts (to the half beat) and ends (to the beat), which bars come back, where the highest note falls and how it is reached, how full the last bar is.
+- Notes, new in this version: for each line how often it stays on a pitch (never, under a third of its moves, a third or more) and whether its last note is in the chord; for the section how many notes in ten fall between two beats and how many belong to the most used pitch.
+- Left out: the song's name, pitches, intervals in order, words, note counts.
 
-Test: for 90 plans, 60 melodies each were written at random so that they agree with the plan. They were then compared with the song the plan came from and with other songs of the same corpus. Values are medians over the plans; the highest is in brackets.
+"In the chord" means the root, third or fifth of the chord (the root, second or fourth and fifth of a sus chord). A seventh counts as outside. Layouts from the Cantopop corpus have no such line, because that corpus gives no chords. `check` tests it only when `--chords` is given.
 
-- Notes met in place and scale step: 15% with the plan's own song (26%), 12% with other songs (17%).
-- Places met, pitch ignored, on a half-beat grid: 73% with its own song (85%), 54% with other songs (68%).
+Three figures were taken because the agent's own melodies lie furthest from the songs there: staying on a pitch, notes between beats and the most used pitch. The fourth, the last note of a line, was added after six melodies written to a layout with the first three alone: on average 62% of a melody's lines ended outside the chord, against 25% in six melodies written to places alone. In the songs it is 31% in RS200 and 16% in POP909.
 
-An earlier version also gave the number of notes in each bar. It met 90% of the places, so the counts were taken out.
+Jumps per line and the number of different pitches were tried too. On `rs200/chorus` they give more of the song away than any of the four, for a smaller gap.
+
+## How much of its song a plan gives away
+
+Melodies were written at random to agree with a plan, 100 or 200 for each of 40 plans per row, and compared with the plan's own song. The match is the share of the song's notes met in place (half-beat grid) and scale step, after the best single shift. "With chords" means that the pitches were weighed by the chords the way the songs weigh them; "without" ignores the chords.
+
+The rows for places and notes leave out the last note of a line; the rows with line ends show what this kit prints.
+
+| Kind | Plan | Median | 95th percentile | 99th percentile | Melodies over 30% |
+|---|---|---|---|---|---|
+| `rs200/chorus` | places, without | 18% | 32% | 50% | 7.5% |
+| `rs200/chorus` | places, with chords | 18% | 32% | 50% | 7.1% |
+| `rs200/chorus` | places and notes, without | 20% | 36% | 50% | 10.6% |
+| `rs200/chorus` | places and notes, with chords | 20% | 36% | 50% | 10.2% |
+| `rs200/chorus` | places, notes and line ends, with chords | 20% | 35% | 50% | 10.3% |
+| `pop909/fast` | places, without | 16% | 27% | 35% | 2.0% |
+| `pop909/fast` | places, with chords | 16% | 27% | 35% | 2.2% |
+| `pop909/fast` | places and notes, without | 17% | 28% | 36% | 2.8% |
+| `pop909/fast` | places and notes, with chords | 17% | 28% | 36% | 3.0% |
+| `pop909/fast` | places, notes and line ends, with chords | 17% | 28% | 36% | 3.1% |
+| `cantopop` | places, without | 15% | 25% | 31% | 1.1% |
+| `cantopop` | places, with chords | 15% | 26% | 32% | 1.5% |
+| `cantopop` | places and notes, without | 16% | 27% | 35% | 2.6% |
+| `cantopop` | places and notes, with chords | 16% | 26% | 35% | 2.4% |
+
+- The random melodies keep the per-line figure in 93 to 96% of lines and the two section figures in 64 to 100% of melodies, lowest for the notes between beats on `rs200/chorus`. The rows for places and notes are a little low for that reason.
+- Weighing by the chords changes little. The four figures add up to 3 points to the share over 30%.
+- The match depends on the number of notes in the song. For `rs200/chorus` with places alone, 49% of random melodies pass 30% on songs with under 16 notes, 19% on 16 to 23 notes, 5% on 24 to 31 and 3% on longer ones.
+- So a melody that passes 30% on a short song may have met it by chance, and one limit for all plans is wrong.
 
 ## Credits
 
