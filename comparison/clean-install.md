@@ -33,6 +33,21 @@ They ran in the second container. Each ended with exit code 0.
 | `comparison/places.py comparison/finals` | the table of every row | 11 |
 | `comparison/table.py comparison/finals` | the cards and counts | 15 |
 
+## From the public address
+
+2026-12-24, 09:56 to 10:04 KST, after the repository had been made public. One fresh container with OpenClaw 2026.12.18, `python3` and uv 0.14.0, and with no git credentials, no skill and no songs. Commit `9e4733a`, whose `skills/` is that of `final-w`.
+
+`git clone https://github.com/SihyeonJeon/melody-book`, `openclaw skills install ./skills/melody-book` and `openclaw skills info melody-book` each ended with exit code 0, and the last printed `✓ Ready` with `✓ python3, ✓ uv`.
+
+| Asked with | Kind, seed, layout chosen | Items found | Versions checked | MIDI, MP3 and the four closing lines | Copy check | Seconds |
+|---|---|---|---|---|---|---|
+| "Write a melody over C \| G \| Am \| F \| C \| G \| F G \| C in C major at 96 BPM, 8 bars, and send me the audio." | `pop909/middle`, 402999, `pop909-n394` | 17 of 17 | 2 | yes | not run, no songs | 115 |
+| the README's request with `$melody-book` in front, songs fetched | `pop909/middle`, 660461, `pop909-n326` | 16 of 16 | 2 | yes | 19%, limit 34% | 130 |
+
+The first request has other chords, another key and another tempo than the README's, and it does not name the skill. Seconds here run from sending the request to the end of the turn, measured outside OpenClaw.
+
+Between the two requests the commands of "The other commands" ran again in this container, with `python3 comparison/film.py` added. Each ended with exit code 0. `songs.py get` left 18 MB on disk. `rebuild/rebuild.py` gave 627 of 627 layouts, 17 of 17 kinds and 192 of 192 card rates the same, and 627 of 627 layouts that refuse their own song. `./check.sh` ran 65 tests; none failed and 1 was skipped.
+
 ## README lines corrected since
 
 - The address in `git clone` was a placeholder.
@@ -41,7 +56,6 @@ They ran in the second container. Each ended with exit code 0.
 
 ## Not tested
 
-- Cloning from the public address.
 - The advice for a machine where the Gateway cannot find `uv`.
 - OpenClaw's own sandbox.
 - Remarks kept from one session to the next, in this install.

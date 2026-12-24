@@ -31,6 +31,8 @@ The times are those of the first and last message of each transcript.
 - With the skill: [w7/melody.mp3](w7/melody.mp3), the audio in the video.
 - Without it, same chords: [plain/melody.mp3](plain/melody.mp3).
 
+One person has heard them. On 24 December the entrant was sent three sound files, the melody without the skill and those of `w7` and `w2`, with `w7` labelled as the default. The reply was one line in Korean: "기본값 괜찮긴 하네", roughly "the default one is decent, I'll give it that". It compares that melody with nothing.
+
 `plain/melody.mid` is the run of the comparison's side without the skill on sequence P05, a copy of [plain-P05.mid](../thirty/takes/plain-P05.mid). Its request asked for one line of melody and no audio, so we made the audio with the skill's own renderer and the same instruments:
 
 ```bash

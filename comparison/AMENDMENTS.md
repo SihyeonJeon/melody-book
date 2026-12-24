@@ -52,7 +52,7 @@ Ten more runs of A went in between D's, on the first ten sequences. On the nine 
 
 Three changes to the commands came out of the 120 runs: a message that says how much of a returning bar is shared, a draw that passes over two layouts with an empty half, and a step that shows an agent what the user said about earlier melodies. So the commit that ships was itself run on the 30 sequences. Fixed at 02:42: five tests of `final-a` against the agent without the skill, on the four relations and on notes outside the chord, at .05/5; ten runs with `final-a` installed and not named in the request, which decide nothing; and if `final-a` missed the floor below and no other final qualified, `book-a` with the other two changes would ship, stated as not run.
 
-Then one more row, after one version-A melody had been seen as moving notes. <!-- PENDING: what was seen, in the entrant's words --> We counted the share of moves from note to note that lie in a stretch of three or more moves in one direction, of any size: songs 19%, the agent without the skill 62%, A 42%, B 14%, C 15% (means; `places.py` prints them). The plan's row for runs counts neighbouring scale steps only and had A in the middle of the songs. The one-way row was made after the 120 melodies existed; the final round is its first test on new ones.
+Then one more row, after one version-A melody had been seen as moving notes. We counted the share of moves from note to note that lie in a stretch of three or more moves in one direction, of any size: songs 19%, the agent without the skill 62%, A 42%, B 14%, C 15% (means; `places.py` prints them). The plan's row for runs counts neighbouring scale steps only and had A in the middle of the songs. The one-way row was made after the 120 melodies existed; the final round is its first test on new ones.
 
 Finals, each run once on each of the 30 sequences:
 
@@ -65,7 +65,7 @@ Finals, each run once on each of the 30 sequences:
 The rule. Points 1 to 3 were fixed at 03:04, before any final run started:
 
 1. Floor for every final: at most 3 unfinished or unreadable runs in 30, and no melody over the copy limit.
-2. The entrant's judgement by ear on blinded clips, if given by 12:00, chooses among the finals that meet the floor. <!-- PENDING: whether it was given, and what it chose -->
+2. The entrant's judgement by ear on blinded clips, if given by 12:00, chooses among the finals that meet the floor. No judgement on blinded clips was given by 12:00, so point 3 decided.
 3. Otherwise a final replaces `final-a` when it is nearer to the songs on the one-way row, its own shift there is at most 15, it is further on at most 5 of nine other rows (the plan's four relations, the two chord rows, H1, H2, H3b), and further on at most 4 of the 19 rows. `final-w` prints a figure close to one of the 19 (turns).
 4. Among several: the one further on the fewest of the nine, then the smaller mean shift over the one-way row and the nine, then `final-m`, then `final-n`. (`final-m` entered this line at 03:20.)
 5. Tests on the one-way row: each final against the agent without the skill, and each other final against `final-a`. Seven tests at .05/7 at 03:04; nine at .05/9 since 03:22, with five finals. They have no part in the choice.
